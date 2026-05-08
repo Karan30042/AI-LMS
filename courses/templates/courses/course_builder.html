@@ -1,0 +1,682 @@
+{% extends 'users/student_base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary:       #4f46e5;
+        --primary-dark:  #4338ca;
+        --primary-light: #ede9fe;
+        --success:       #10b981;
+        --danger:        #ef4444;
+        --warning:       #f59e0b;
+        --dark:          #111827;
+        --gray-700:      #374151;
+        --gray-500:      #6b7280;
+        --gray-300:      #d1d5db;
+        --gray-100:      #f3f4f6;
+        --gray-50:       #f9fafb;
+        --white:         #ffffff;
+        --radius:        12px;
+        --radius-sm:     8px;
+        --shadow:        0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: var(--gray-50);
+        color: var(--dark);
+    }
+
+    /* ── FULL PAGE WRAPPER ── */
+    .builder-page {
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* ── TOP HEADER BAR ── */
+    .page-header {
+        background: var(--white);
+        border-bottom: 1px solid var(--gray-100);
+        padding: 0.9rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        width: 100%;
+    }
+
+    .page-header-left {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--gray-500);
+        text-decoration: none;
+        background: var(--gray-100);
+        border-radius: 6px;
+        padding: 6px 12px;
+        transition: all 0.18s;
+        white-space: nowrap;
+    }
+    .back-btn:hover {
+        background: var(--primary-light);
+        color: var(--primary);
+        text-decoration: none;
+    }
+
+    .page-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin: 0;
+    }
+    .page-title span { color: var(--primary); }
+
+    .published-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #d1fae5;
+        color: #065f46;
+        border-radius: 20px;
+        padding: 5px 14px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* ── MAIN CONTENT FULL WIDTH ── */
+    .builder-content {
+        flex: 1;
+        width: 100%;
+        padding: 2rem 2.5rem;
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--gray-500);
+        margin-bottom: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .section-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--gray-100);
+    }
+
+    /* ── CARDS ── */
+    .b-card {
+        background: var(--white);
+        border: 1px solid var(--gray-100);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .b-card-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--gray-100);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--white);
+    }
+
+    .b-card-header-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--dark);
+    }
+
+    .icon-box {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        background: var(--primary-light);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        flex-shrink: 0;
+    }
+
+    .b-card-body { padding: 1.5rem; }
+
+    /* ── FORM ELEMENTS ── */
+    .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+    }
+
+    .form-field { margin-bottom: 0; }
+
+    .form-field label,
+    label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--gray-700);
+        margin-bottom: 0.4rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 0.65rem 1rem;
+        font-size: 0.88rem;
+        font-family: inherit;
+        color: var(--dark);
+        background: var(--gray-50);
+        border: 1.5px solid var(--gray-300);
+        border-radius: var(--radius-sm);
+        outline: none;
+        transition: all 0.18s;
+        margin-bottom: 0;
+    }
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+        border-color: var(--primary);
+        background: var(--white);
+        box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+    }
+
+    input[type="file"] {
+        width: 100%;
+        padding: 0.55rem 0.85rem;
+        font-size: 0.83rem;
+        font-family: inherit;
+        color: var(--gray-500);
+        background: var(--gray-50);
+        border: 1.5px dashed var(--gray-300);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: all 0.18s;
+        margin-bottom: 0;
+    }
+    input[type="file"]:hover {
+        border-color: var(--primary);
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+
+    .file-hint {
+        font-size: 0.72rem;
+        color: var(--gray-500);
+        margin-top: 5px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+        background: var(--primary);
+        color: var(--white);
+        border: none;
+        border-radius: var(--radius-sm);
+        padding: 0.65rem 1.5rem;
+        font-size: 0.87rem;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.18s;
+        box-shadow: 0 2px 8px rgba(79,70,229,0.25);
+    }
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(79,70,229,0.35);
+    }
+
+    .btn-outline {
+        background: var(--white);
+        color: var(--primary);
+        border: 1.5px solid var(--primary);
+        border-radius: var(--radius-sm);
+        padding: 0.55rem 1.25rem;
+        font-size: 0.84rem;
+        font-weight: 700;
+        font-family: inherit;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.18s;
+    }
+    .btn-outline:hover {
+        background: var(--primary);
+        color: var(--white);
+    }
+
+    /* ── MODULE CARD ── */
+    .module-card {
+        background: var(--white);
+        border: 1px solid var(--gray-100);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        margin-bottom: 1rem;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .module-head {
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: background 0.18s;
+        user-select: none;
+    }
+    .module-head:hover { background: var(--gray-50); }
+
+    .module-head-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .mod-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: var(--primary-light);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.82rem;
+        flex-shrink: 0;
+    }
+
+    .mod-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--dark);
+    }
+
+    .mod-count {
+        font-size: 0.75rem;
+        color: var(--gray-500);
+        margin-top: 2px;
+    }
+
+    .mod-chevron {
+        color: var(--gray-500);
+        font-size: 0.85rem;
+        transition: transform 0.25s;
+    }
+    .module-head.open .mod-chevron { transform: rotate(180deg); }
+
+    .module-body {
+        border-top: 1px solid var(--gray-100);
+        background: var(--gray-50);
+        padding: 1.5rem;
+    }
+
+    /* ── LESSONS ── */
+    .lessons-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 1.25rem;
+    }
+
+    .lesson-row {
+        background: var(--white);
+        border: 1px solid var(--gray-100);
+        border-radius: 10px;
+        padding: 0.85rem 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: border-color 0.18s, box-shadow 0.18s;
+    }
+    .lesson-row:hover {
+        border-color: var(--primary);
+        box-shadow: 0 2px 10px rgba(79,70,229,0.08);
+    }
+
+    .lesson-row-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .lesson-badge {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        flex-shrink: 0;
+    }
+    .lbadge-video { background: #fee2e2; color: var(--danger); }
+    .lbadge-pdf   { background: #fef3c7; color: var(--warning); }
+    .lbadge-text  { background: var(--primary-light); color: var(--primary); }
+
+    .lesson-row-info h6 {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin: 0 0 2px;
+    }
+    .lesson-row-info small {
+        font-size: 0.74rem;
+        color: var(--gray-500);
+    }
+
+    .lesson-row-actions { display: flex; gap: 6px; }
+
+    .icon-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        cursor: pointer;
+        transition: all 0.18s;
+        text-decoration: none;
+    }
+    .ibtn-edit { background: var(--primary-light); color: var(--primary); }
+    .ibtn-edit:hover { background: var(--primary); color: var(--white); }
+    .ibtn-del  { background: #fee2e2; color: var(--danger); }
+    .ibtn-del:hover  { background: var(--danger); color: var(--white); }
+
+    /* ── ADD LESSON BOX ── */
+    .add-lesson-box {
+        background: var(--white);
+        border: 1px solid var(--gray-100);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+    }
+
+    .add-lesson-box-head {
+        padding: 0.7rem 1.25rem;
+        background: #fafbff;
+        border-bottom: 1px solid var(--gray-100);
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--primary);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .add-lesson-box-body { padding: 1.25rem; }
+
+    /* ── EMPTY STATES ── */
+    .empty-box {
+        text-align: center;
+        padding: 1.5rem;
+        border: 1.5px dashed var(--gray-300);
+        border-radius: 10px;
+        margin-bottom: 1.25rem;
+        color: var(--gray-500);
+        font-size: 0.85rem;
+    }
+    .empty-box i {
+        font-size: 1.3rem;
+        color: var(--primary);
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    .no-modules-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+    .no-modules-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: var(--primary-light);
+        color: var(--primary);
+        font-size: 1.6rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+    }
+    .no-modules-state h4 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+    .no-modules-state p {
+        font-size: 0.88rem;
+        color: var(--gray-500);
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 10px; }
+</style>
+
+<div class="builder-page">
+
+    <!-- ══ HEADER ══ -->
+    <div class="page-header">
+        <div class="page-header-left">
+            <a href="{% url 'course_list' %}" class="back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <h1 class="page-title">Course Builder: <span>{{ course.title }}</span></h1>
+        </div>
+        <div class="published-badge">
+            <i class="fas fa-check-circle"></i> Published & Live
+        </div>
+    </div>
+
+    <!-- ══ FULL WIDTH CONTENT ══ -->
+    <div class="builder-content">
+
+        <!-- CREATE MODULE -->
+        <div class="section-label">
+            <i class="fas fa-plus-circle" style="color:var(--primary)"></i>
+            Create New Module
+        </div>
+
+        <div class="b-card">
+            <div class="b-card-header">
+                <div class="b-card-header-title">
+                    <div class="icon-box"><i class="fas fa-layer-group"></i></div>
+                    New Module
+                </div>
+            </div>
+            <div class="b-card-body">
+                <form method="POST" action="{% url 'add_module' course.id %}">
+                    {% csrf_token %}
+                    <div class="form-grid-2" style="margin-bottom:1.25rem;">
+                        <div class="form-field">
+                            <label>Module Title *</label>
+                            <input type="text" name="title" placeholder="e.g. Introduction to Python" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Description <span style="color:var(--gray-500);font-weight:400">(optional)</span></label>
+                            <input type="text" name="description" placeholder="Short description">
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-plus"></i> Add Module
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- MODULE LIST -->
+        <div class="section-label" style="margin-top:2rem;">
+            <i class="fas fa-list" style="color:var(--primary)"></i>
+            Course Curriculum
+        </div>
+
+        {% for module in modules %}
+        <div class="module-card">
+
+            <div class="module-head" onclick="toggleMod('mod{{ module.id }}', this)">
+                <div class="module-head-left">
+                    <div class="mod-icon">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
+                    <div>
+                        <div class="mod-title">{{ module.title }}</div>
+                        <div class="mod-count">{{ module.lessons.count }} lesson{{ module.lessons.count|pluralize }}</div>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-down mod-chevron"></i>
+            </div>
+
+            <div class="module-body" id="mod{{ module.id }}">
+
+                {% if module.lessons.all %}
+                <div class="lessons-list">
+                    {% for lesson in module.lessons.all %}
+                    <div class="lesson-row">
+                        <div class="lesson-row-left">
+                            <div class="lesson-badge {% if lesson.video_file %}lbadge-video{% elif lesson.resource_file %}lbadge-pdf{% else %}lbadge-text{% endif %}">
+                                <i class="fas {% if lesson.video_file %}fa-play{% elif lesson.resource_file %}fa-file-alt{% else %}fa-book{% endif %}"></i>
+                            </div>
+                            <div class="lesson-row-info">
+                                <h6>{{ lesson.title }}</h6>
+                                <small>
+                                    {% if lesson.video_file %}Video Lecture{% endif %}
+                                    {% if lesson.video_file and lesson.resource_file %} &bull; {% endif %}
+                                    {% if lesson.resource_file %}PDF Resource{% endif %}
+                                    {% if not lesson.video_file and not lesson.resource_file %}Text Lesson{% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="lesson-row-actions">
+                            <button class="icon-btn ibtn-edit"><i class="fas fa-pen"></i></button>
+                            <a href="{% url 'delete_lesson' lesson.id %}"
+                               class="icon-btn ibtn-del"
+                               onclick="return confirm('Delete this lesson permanently?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-box">
+                    <i class="fas fa-info-circle"></i>
+                    No lessons yet — add one below!
+                </div>
+                {% endif %}
+
+                <!-- Add Lesson Form -->
+                <div class="add-lesson-box">
+                    <div class="add-lesson-box-head">
+                        <i class="fas fa-plus-circle"></i>
+                        Add Content to {{ module.title }}
+                    </div>
+                    <div class="add-lesson-box-body">
+                        <form method="POST" action="{% url 'add_lesson' module.id %}" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <div class="form-grid-2" style="margin-bottom:1rem;">
+                                <div class="form-field">
+                                    <label>Lesson Title *</label>
+                                    <input type="text" name="title" placeholder="e.g. Variables & Data Types" required>
+                                </div>
+                                <div class="form-field">
+                                    <label>Content / Description</label>
+                                    <input type="text" name="content" placeholder="Brief description">
+                                </div>
+                            </div>
+                            <div class="form-grid-2">
+                                <div class="form-field">
+                                    <label>Video File</label>
+                                    <input type="file" name="video_file" accept="video/*">
+                                    <div class="file-hint"><i class="fas fa-info-circle"></i> MP4, MOV, AVI</div>
+                                </div>
+                                <div class="form-field">
+                                    <label>Resource File</label>
+                                    <input type="file" name="resource_file" accept=".pdf,.doc,.docx,.ppt">
+                                    <div class="file-hint"><i class="fas fa-info-circle"></i> PDF, Word, PPT</div>
+                                </div>
+                            </div>
+                            <div style="text-align:right; margin-top:1.25rem; padding-top:1rem; border-top:1px solid var(--gray-100);">
+                                <button type="submit" class="btn-outline">
+                                    <i class="fas fa-cloud-upload-alt"></i> Upload Lesson
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% empty %}
+        <div class="b-card">
+            <div class="no-modules-state">
+                <div class="no-modules-icon"><i class="fas fa-cubes"></i></div>
+                <h4>No Modules Yet</h4>
+                <p>Create your first module above to start building your course curriculum.</p>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+<script>
+    function toggleMod(id, headerEl) {
+        const body = document.getElementById(id);
+        const isOpen = body.style.display !== 'none';
+        body.style.display = isOpen ? 'none' : 'block';
+        headerEl.classList.toggle('open', !isOpen);
+    }
+    document.querySelectorAll('[id^="mod"]').forEach(el => el.style.display = 'block');
+    document.querySelectorAll('.module-head').forEach(h => h.classList.add('open'));
+</script>
+{% endblock %}
+
+
+
+

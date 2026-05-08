@@ -1,0 +1,15 @@
+<h2>Grade Assignment</h2>
+
+<p>Student: {{ submission.student.username }}</p>
+
+<p>Total Marks: {{ assignment.total_marks }}</p>
+
+<form method="POST">
+{% csrf_token %}
+
+<label>Marks Obtained</label>
+<input type="number" name="marks">
+
+<button type="submit">Submit Grade</button>
+
+</form>

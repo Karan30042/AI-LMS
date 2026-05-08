@@ -1,0 +1,120 @@
+{% extends "users/admin_base.html" %}
+{% block content %}
+<div class="container">
+    <h2>User Management</h2>
+
+    <!-- SEARCH FORM -->
+    <form method="get" class="mb-2 d-flex" style="max-width: 400px;">
+        <input
+            type="text"
+            name="q"
+            class="form-control me-2"
+            placeholder="Search user"
+            value="{{ request.GET.q }}"
+        >
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    <!-- ROLE FILTER LINKS -->
+    <div class="mb-3">
+        <a href="?" class="me-2">All</a> |
+        <a href="?role=student" class="mx-2">Students</a> |
+        <a href="?role=faculty" class="mx-2">Faculty</a>
+    </div>
+
+    <table class="table table-hover bg-white shadow-sm mt-2">
+        <thead class="table-dark">
+            <tr>
+                <th>No</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ users.start_index|add:forloop.counter0 }}</td>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email }}</td>
+
+            <td>
+                {% if u.profile.role == 'student' %}
+                    Student
+                {% else %}
+                    Faculty
+                {% endif %}
+            </td>
+
+            <td>
+                {% if u.profile.is_blocked %}
+                    <span class="badge bg-danger">Blocked</span>
+                {% else %}
+                    <span class="badge bg-success">Active</span>
+                {% endif %}
+            </td>
+
+            <td>
+                {% if not u.is_superuser %}
+                    <a href="{% url 'user_detail' u.id %}" class="btn btn-info btn-sm">
+                        View
+                    </a>
+
+                    <a href="{% url 'toggle_user_status' u.id %}" 
+                       class="btn btn-sm btn-danger">
+                       Block
+                    </a>
+
+                    {% if u.profile.role == 'student' %}
+                        <a href="{% url 'make_faculty' u.id %}" class="btn btn-sm btn-success">
+                            Make Faculty
+                        </a>
+                    {% else %}
+                        <a href="{% url 'make_student' u.id %}" class="btn btn-sm btn-secondary">
+                            Remove Faculty
+                        </a>
+                    {% endif %}
+
+                    <!-- ✅ DELETE BUTTON -->
+                    <a href="{% url 'delete_user' u.id %}" 
+                       class="btn btn-danger btn-sm ms-1"
+                       onclick="return confirm('Are you sure to delete this user?');">
+                       Delete
+                    </a>
+                {% else %}
+                    <span class="badge bg-dark">Admin</span>
+                {% endif %}
+            </td>
+        </tr>
+
+        {% empty %}
+        <tr>
+            <td colspan="6" class="text-center">No users found</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+
+    </table>
+
+    <!-- PAGINATION -->
+    <div class="mt-3">
+        {% if users.has_previous %}
+            <a href="?page={{ users.previous_page_number }}">Previous</a>
+        {% endif %}
+
+        <span class="mx-2">
+            Page {{ users.number }} of {{ users.paginator.num_pages }}
+        </span>
+
+        {% if users.has_next %}
+            <a href="?page={{ users.next_page_number }}">Next</a>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,183 @@
+{% extends 'users/faculty_base.html' %}
+{% block content %}
+
+<style>
+    /* Page Container */
+    .dashboard-container {
+        padding: 30px;
+        background-color: #f4f6f9;
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        font-weight: 700;
+        margin-bottom: 25px;
+        font-size: 24px;
+        border-bottom: 2px solid #e2e6ea;
+        padding-bottom: 10px;
+        display: inline-block;
+    }
+
+    /* Grid Layout for Cards */
+    .students-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); /* Responsive Grid */
+        gap: 25px;
+    }
+
+    /* Individual Student Card */
+    .student-card {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid #f0f0f0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .student-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    /* Card Header: Avatar & Name */
+    .card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Modern Purple-Blue gradient */
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: white;
+    }
+
+    .avatar {
+        width: 50px;
+        height: 50px;
+        background-color: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: bold;
+        border: 2px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .student-info h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+
+    .student-info span {
+        font-size: 12px;
+        opacity: 0.9;
+        background: rgba(0,0,0,0.2);
+        padding: 2px 8px;
+        border-radius: 10px;
+    }
+
+    /* Card Body: Course List */
+    .card-body {
+        padding: 20px;
+        flex-grow: 1; /* Pushes content to fill height */
+    }
+
+    .course-label {
+        font-size: 13px;
+        color: #888;
+        font-weight: 600;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .course-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    /* Badges for Courses */
+    .course-badge {
+        background-color: #e3f2fd;
+        color: #1976d2;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid #bbdefb;
+        transition: background 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .course-badge:hover {
+        background-color: #bbdefb;
+        cursor: default;
+    }
+
+    /* Empty State */
+    .no-data {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 40px;
+        color: #777;
+        font-size: 18px;
+    }
+</style>
+
+<div class="dashboard-container">
+    <h2 class="page-title">All Enrolled Students</h2>
+
+    <!-- Django 'regroup' tag: Groups the flat list by student name -->
+    <!-- Important: Your View query must be ordered by student name for this to work perfectly -->
+    {% regroup students by student as student_list %}
+
+    <div class="students-grid">
+        {% for student_group in student_list %}
+        <div class="student-card">
+            
+            <!-- Header Section -->
+            <div class="card-header">
+                <div class="avatar">
+                    {{ student_group.grouper.username|slice:":1"|upper }}
+                </div>
+                <div class="student-info">
+                    <h3>{{ student_group.grouper.username }}</h3>
+                    <!-- Counts how many items are in this group -->
+                    <span>{{ student_group.list|length }} Course(s) Enrolled</span>
+                </div>
+            </div>
+
+            <!-- Body Section -->
+            <div class="card-body">
+                <div class="course-label">Enrolled In:</div>
+                <div class="course-list">
+                    {% for enrollment in student_group.list %}
+                        <span class="course-badge">
+                            <!-- SVG Icon for Book (Optional) -->
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                            {{ enrollment.course.title }}
+                        </span>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+        {% empty %}
+        <div class="no-data">
+            <p>No students found.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}
+

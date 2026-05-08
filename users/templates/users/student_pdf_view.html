@@ -1,0 +1,644 @@
+{% extends 'users/student_base.html' %}
+{% block content %}
+
+<!-- CSS to force parent containers to be full-width and remove extra spaces -->
+<style>
+    /* 1. Resetting Body and Parent Containers */
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important; /* Prevents zooming and horizontal scroll */
+        background-color: #f8f9fa !important;
+        box-sizing: border-box !important;
+    }
+
+    *, *::before, *::after {
+        box-sizing: inherit !important;
+    }
+
+    /* 2. Overriding default wrappers in student_base.html (Bootstrap/Custom) */
+    .container, .container-fluid, .content, .main-panel, main, #content {
+        max-width: 100% !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* 3. Our Main Full-Width Container */
+    .pdf-container {
+        width: 100%;
+        padding: 15px 20px; /* Minimal padding for neat edges */
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 15px; /* Spacing between button and table */
+    }
+
+    /* Header & Back Button */
+    .page-header {
+        width: 100%;
+        display: flex;
+        align-items: center;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        color: #4f46e5;
+        font-weight: 600;
+        font-size: 14px;
+        background: #ffffff;
+        padding: 8px 16px;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        transition: all 0.2s ease;
+    }
+    .back-btn:hover {
+        background: #f1f5f9;
+        color: #3730a3;
+    }
+
+    /* Card Layout */
+    .pdf-card {
+        width: 100%;
+        background: #ffffff;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+    }
+
+    /* Responsive Table Wrapper */
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .pdf-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px; /* Prevents text squeezing on mobile */
+    }
+
+    .pdf-table thead {
+        background: #f8fafc;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .pdf-table th {
+        padding: 12px 20px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .pdf-table td {
+        padding: 12px 20px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .pdf-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .pdf-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    /* Cell Contents */
+    .name-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .icon-circle {
+        width: 34px;
+        height: 34px;
+        background: #f3e8ff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #9333ea;
+        flex-shrink: 0;
+    }
+
+    .pdf-title {
+        font-weight: 600;
+        font-size: 14px;
+        color: #0f172a;
+    }
+
+    .file-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #475569;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .truncate-text {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 300px;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    /* Actions */
+    .action-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    .btn-action {
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .btn-view {
+        background: #f0f9ff;
+        color: #0ea5e9;
+        border: 1px solid #bae6fd;
+    }
+    .btn-view:hover {
+        background: #e0f2fe;
+        color: #0284c7;
+    }
+
+    .btn-download {
+        background: #f8fafc;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+    }
+    .btn-download:hover {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    /* Mobile adjustments */
+    @media (max-width: 768px) {
+        .pdf-container {
+            padding: 10px;
+        }
+        .truncate-text {
+            max-width: 150px;
+        }
+        .pdf-table th, .pdf-table td {
+            padding: 12px 10px;
+        }
+    }
+</style>
+
+<div class="pdf-container">
+    
+    <!-- Header Section -->
+    <div class="page-header">
+        <a href="{% url 'core_subjects' %}" class="back-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Back to Subjects
+        </a>
+    </div>
+
+    <!-- Table Container -->
+    <div class="pdf-card">
+        <div class="table-responsive">
+            <table class="pdf-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40%;">NAME</th>
+                        <th style="width: 45%;">UPLOADED FILE</th>
+                        <th style="width: 15%; text-align: right;">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if pdf %}
+                    <tr>
+                        <!-- Name Column -->
+                        <td>
+                            <div class="name-cell">
+                                <div class="icon-circle">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                        <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                                    </svg>
+                                </div>
+                                <span class="pdf-title">{{ pdf.title }}</span>
+                            </div>
+                        </td>
+
+                        <!-- File Column -->
+                        <td>
+                            <div class="file-cell">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                    viewBox="0 0 24 24" fill="none" stroke="#64748b"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                                    <polyline points="13 2 13 9 20 9"></polyline>
+                                </svg>
+                                <span class="truncate-text" title="{{ pdf.pdf_file.name }}">{{ pdf.pdf_file.name }}</span>
+                            </div>
+                        </td>
+
+                        <!-- Actions Column -->
+                        <td>
+                            <div class="action-buttons">
+                                <!-- View Icon -->
+                                <a href="{{ pdf.pdf_file.url }}" target="_blank" class="btn-action btn-view" title="View PDF">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </a>
+
+                                <!-- Download Icon -->
+                                <a href="{{ pdf.pdf_file.url }}" download class="btn-action btn-download" title="Download PDF">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="7 10 12 15 17 10"></polyline>
+                                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="empty-state">
+                            No PDF material has been uploaded yet.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% comment %} {% extends 'users/student_base.html' %}
+{% block content %}
+
+<!-- Main Container -->
+<div class="pdf-container">
+    
+    <!-- Header Section -->
+    <div class="page-header">
+        <a href="{% url 'core_subjects' %}" class="back-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            Back to Subjects
+        </a>
+    </div>
+
+    <!-- Table Container -->
+    <div class="pdf-card">
+        <div class="table-responsive">
+            <table class="pdf-table">
+                <thead>
+                    <tr>
+                        <th class="col-name">NAME</th>
+                        <th class="col-file">UPLOADED FILE</th>
+                        <th class="actions-col">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if pdf %}
+                    <tr>
+                        <!-- Name Column -->
+                        <td class="col-name">
+                            <div class="name-cell">
+                                <div class="icon-circle">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                                        <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                                    </svg>
+                                </div>
+                                <span class="pdf-title">{{ pdf.title }}</span>
+                            </div>
+                        </td>
+
+                        <!-- File Column -->
+                        <td class="col-file">
+                            <div class="file-cell">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                    viewBox="0 0 24 24" fill="none" stroke="#64748b"
+                                    stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                                    <polyline points="13 2 13 9 20 9"></polyline>
+                                </svg>
+                                <span class="truncate-text">{{ pdf.pdf_file.name }}</span>
+                            </div>
+                        </td>
+
+                        <!-- Actions Column -->
+                        <td class="actions-col">
+                            <div class="action-buttons">
+                                <!-- View Icon -->
+                                <a href="{{ pdf.pdf_file.url }}" target="_blank" class="btn-view" title="View PDF">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                    </svg>
+                                </a>
+
+                                <!-- Download Icon -->
+                                <a href="{{ pdf.pdf_file.url }}" download class="btn-download" title="Download PDF">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="7 10 12 15 17 10"></polyline>
+                                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                                    </svg>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="empty-state">
+                            No PDF material has been uploaded yet.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Reset some default margins for perfect fit */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    box-sizing: border-box;
+}
+
+*, *::before, *::after {
+    box-sizing: inherit;
+}
+
+/* Main Container - Full width without excessive space */
+.pdf-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 1rem 1.5rem; /* Standard responsive padding */
+    margin: 0 auto;
+}
+
+/* Header Section */
+.page-header {
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+}
+
+/* Back Button */
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #4f46e5;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+.back-btn:hover {
+    color: #3730a3;
+    transform: translateX(-3px);
+}
+
+/* Card Styling */
+.pdf-card {
+    background: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    width: 100%;
+    overflow: hidden; /* Ensures child elements don't spill out */
+}
+
+/* Responsive Table Wrapper */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto; /* Allows scrolling on small screens */
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Table Layout */
+.pdf-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px; /* Prevents squishing on very small screens */
+}
+
+.pdf-table thead {
+    background: #ffffff;
+    border-bottom: 2px solid #f1f5f9;
+}
+
+/* Column Alignment & Widths */
+.pdf-table th {
+    padding: 12px 16px; /* Reduced padding to save space */
+    font-size: 12px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    text-align: left;
+    white-space: nowrap; /* Prevents header text from wrapping */
+}
+
+.pdf-table td {
+    padding: 12px 16px; /* Reduced padding to save space */
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+/* Specific Column Widths */
+.col-name { width: 40%; text-align: left; }
+.col-file { width: 40%; text-align: left; }
+.actions-col { width: 20%; text-align: right; }
+
+.pdf-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.pdf-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* Name Cell */
+.name-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.icon-circle {
+    width: 36px;
+    height: 36px;
+    background: #f3e8ff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9333ea;
+    flex-shrink: 0;
+}
+
+.pdf-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: #0f172a;
+    word-break: break-word;
+}
+
+/* File Cell */
+.file-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 500;
+    min-width: 0; /* Important for text truncation */
+}
+
+.truncate-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 250px; /* Adjust based on preference */
+    display: inline-block;
+}
+
+/* Actions */
+.action-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.btn-view,
+.btn-download {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+/* View Button */
+.btn-view {
+    background: #f0f9ff;
+    color: #0ea5e9;
+    border: 1px solid #bae6fd;
+}
+.btn-view:hover {
+    background: #e0f2fe;
+    color: #0284c7;
+}
+
+/* Download Button */
+.btn-download {
+    background: #f8fafc;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+}
+.btn-download:hover {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 30px 16px;
+    color: #64748b;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .pdf-container {
+        padding: 1rem;
+    }
+    
+    .truncate-text {
+        max-width: 150px;
+    }
+}
+
+@media (max-width: 480px) {
+    .pdf-container {
+        padding: 0.5rem;
+    }
+    
+    .page-header {
+        margin-bottom: 0.5rem;
+        padding-left: 0.5rem;
+    }
+    
+    .icon-circle {
+        width: 30px;
+        height: 30px;
+    }
+    
+    .icon-circle svg {
+        width: 14px;
+        height: 14px;
+    }
+}
+</style>
+{% endblock %} {% endcomment %}

@@ -1,0 +1,454 @@
+{% extends 'users/faculty_base.html' %}
+{% block content %}
+
+<style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body { background-color: #f5f5f4; }
+
+    .page-wrapper { padding: 24px; }
+
+    /* ── Top bar ─────────────────────────────── */
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+    .topbar h2 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 2px;
+    }
+    .topbar p {
+        font-size: 13px;
+        color: #6b7280;
+        margin: 0;
+    }
+    .topbar p strong { color: #534AB7; }
+
+    .back-btn {
+        font-size: 13px;
+        font-weight: 500;
+        color: #374151;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 20px;
+        padding: 8px 18px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.15s;
+    }
+    .back-btn:hover { background: #f9fafb; color: #374151; }
+
+    /* ── Two-column grid ────────────────────── */
+    .cols {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    /* ── Card shell ─────────────────────────── */
+    .custom-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .card-head {
+        padding: 15px 20px;
+        border-bottom: 1px solid #f3f4f6;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .icon-wrap {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: #EEEDFE;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .icon-wrap i { font-size: 13px; color: #534AB7; }
+    .card-head h5 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    /* ── Form internals ─────────────────────── */
+    .card-body { padding: 20px; }
+
+    .form-group { margin-bottom: 16px; }
+
+    .form-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #6b7280;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .form-group label .req { color: #D85A30; }
+
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        font-size: 13.5px;
+        padding: 9px 12px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        color: #111827;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .form-group textarea { resize: vertical; min-height: 82px; line-height: 1.5; }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        border-color: #534AB7;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(83, 74, 183, 0.12);
+    }
+
+    /* marks field narrower */
+    .marks-input { max-width: 130px; }
+
+    .form-divider { height: 1px; background: #f3f4f6; margin: 18px 0; }
+
+    /* ── Section subheading ─────────────────── */
+    .section-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: #534AB7;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .section-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: #EEEDFE;
+    }
+
+    /* ── Option rows (MCQ) ──────────────────── */
+    .opts-grid { display: grid; gap: 8px; margin-bottom: 14px; }
+
+    .opt-row { display: flex; align-items: center; gap: 8px; }
+    .opt-letter {
+        font-size: 11px;
+        font-weight: 700;
+        color: #9ca3af;
+        min-width: 14px;
+        text-align: center;
+    }
+    .opt-row input { flex: 1; }
+
+    /* ── Radio pills ────────────────────────── */
+    .radio-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+
+    .radio-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 15px;
+        border-radius: 20px;
+        border: 1px solid #e5e7eb;
+        font-size: 13px;
+        font-weight: 500;
+        color: #6b7280;
+        cursor: pointer;
+        background: #f9fafb;
+        transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .radio-pill input[type="radio"] {
+        width: 14px;
+        height: 14px;
+        accent-color: #534AB7;
+        margin: 0;
+    }
+    .radio-pill:has(input[type="radio"]:checked) {
+        background: #EEEDFE;
+        border-color: #7F77DD;
+        color: #3C3489;
+    }
+
+    /* ── Hidden toggle ──────────────────────── */
+    .hidden-section { display: none !important; }
+
+    /* ── Save button ────────────────────────── */
+    .btn-save {
+        width: 100%;
+        padding: 11px;
+        background: #534AB7;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        margin-top: 4px;
+        transition: background 0.15s, transform 0.1s;
+    }
+    .btn-save:hover { background: #3C3489; transform: translateY(-1px); }
+    .btn-save:active { transform: translateY(0); }
+
+    /* ── Right panel header ─────────────────── */
+    .rp-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+    }
+    .count-badge {
+        font-size: 12px;
+        font-weight: 600;
+        background: #EEEDFE;
+        color: #534AB7;
+        border: 1px solid #AFA9EC;
+        border-radius: 20px;
+        padding: 3px 12px;
+    }
+
+    /* ── Questions list ─────────────────────── */
+    .q-scroll {
+        max-height: 530px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+    .q-scroll::-webkit-scrollbar { width: 4px; }
+    .q-scroll::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+
+    .q-item {
+        border: 1px solid #e5e7eb;
+        border-left: 3px solid #534AB7;
+        border-radius: 8px;
+        padding: 13px 15px;
+        margin-bottom: 10px;
+        background: #ffffff;
+        transition: background 0.15s, border-left-color 0.15s;
+    }
+    .q-item:hover {
+        background: #fafaff;
+        border-left-color: #3C3489;
+    }
+
+    .q-row1 {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+    .q-inner { display: flex; gap: 6px; flex: 1; }
+    .q-num { font-size: 12px; font-weight: 700; color: #534AB7; min-width: 24px; padding-top: 1px; }
+    .q-text { font-size: 13.5px; font-weight: 500; color: #111827; line-height: 1.5; }
+
+    .marks-tag {
+        font-size: 11px;
+        font-weight: 600;
+        background: #f0fdf4;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+        border-radius: 12px;
+        padding: 3px 10px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .type-tag {
+        font-size: 11px;
+        color: #6b7280;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 5px;
+        padding: 3px 9px;
+    }
+
+    /* ── Empty state ────────────────────────── */
+    .empty-state {
+        text-align: center;
+        padding: 52px 20px;
+        color: #9ca3af;
+    }
+    .empty-state i { font-size: 36px; margin-bottom: 12px; opacity: 0.3; }
+    .empty-state h5 { font-size: 14px; font-weight: 600; color: #6b7280; margin-bottom: 6px; }
+    .empty-state p { font-size: 13px; }
+
+    /* ── Error text ─────────────────────────── */
+    .field-error { font-size: 12px; color: #D85A30; margin-top: 4px; }
+
+    @media (max-width: 900px) {
+        .cols { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="container-fluid page-wrapper">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+        <div>
+            <h2><i class="fas fa-question-circle" style="color:#534AB7;margin-right:8px;font-size:18px;"></i>Add Questions</h2>
+            <p>Adding questions to: <strong>{{ quiz.title }}</strong></p>
+        </div>
+        <a href="{% url 'quiz_list' %}" class="back-btn">
+            <i class="fas fa-arrow-left" style="font-size:12px;"></i> Back to Quizzes
+        </a>
+    </div>
+
+    <div class="cols">
+
+        <!-- LEFT: Create Question Form -->
+        <div class="custom-card">
+            <div class="card-head">
+                <div class="icon-wrap"><i class="fas fa-pen"></i></div>
+                <h5>Create new question</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label>Question type <span class="req">*</span></label>
+                        {{ form.question_type }}
+                        <div class="field-error">{{ form.question_type.errors }}</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Marks <span class="req">*</span></label>
+                        <div class="marks-input">{{ form.marks }}</div>
+                        <div class="field-error">{{ form.marks.errors }}</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Question text <span class="req">*</span></label>
+                        {{ form.question_text }}
+                        <div class="field-error">{{ form.question_text.errors }}</div>
+                    </div>
+
+                    <div class="form-divider"></div>
+
+                    <!-- MCQ Options -->
+                    <div id="mcq-section" class="hidden-section">
+                        <div class="section-label">Options</div>
+                        <div class="opts-grid">
+                            <div class="opt-row"><span class="opt-letter">A</span><input type="text" name="option1" placeholder="Option 1"></div>
+                            <div class="opt-row"><span class="opt-letter">B</span><input type="text" name="option2" placeholder="Option 2"></div>
+                            <div class="opt-row"><span class="opt-letter">C</span><input type="text" name="option3" placeholder="Option 3"></div>
+                            <div class="opt-row"><span class="opt-letter">D</span><input type="text" name="option4" placeholder="Option 4"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Correct option <span class="req">*</span></label>
+                            <div class="radio-strip">
+                                <label class="radio-pill"><input type="radio" name="correct_option" value="1"> A</label>
+                                <label class="radio-pill"><input type="radio" name="correct_option" value="2"> B</label>
+                                <label class="radio-pill"><input type="radio" name="correct_option" value="3"> C</label>
+                                <label class="radio-pill"><input type="radio" name="correct_option" value="4"> D</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- True / False -->
+                    <div id="tf-section" class="hidden-section">
+                        <div class="section-label">Correct answer</div>
+                        <div class="radio-strip">
+                            <label class="radio-pill"><input type="radio" name="correct_tf" value="True"> True</label>
+                            <label class="radio-pill"><input type="radio" name="correct_tf" value="False"> False</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-save"></i> Save question
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- RIGHT: Existing Questions -->
+        <div class="custom-card">
+            <div class="card-head">
+                <div class="rp-header">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <div class="icon-wrap">
+                            <i class="fas fa-list-check" style="font-size:13px;color:#534AB7;"></i>
+                        </div>
+                        <h5>Existing questions</h5>
+                    </div>
+                    <span class="count-badge">Total: {{ questions|length }}</span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="q-scroll">
+                    {% for question in questions %}
+                        <div class="q-item">
+                            <div class="q-row1">
+                                <div class="q-inner">
+                                    <span class="q-num">Q{{ forloop.counter }}.</span>
+                                    <span class="q-text">{{ question.question_text }}</span>
+                                </div>
+                                <span class="marks-tag">{{ question.marks }} marks</span>
+                            </div>
+                            <span class="type-tag">{{ question.question_type }}</span>
+                        </div>
+                    {% empty %}
+                        <div class="empty-state">
+                            <i class="fas fa-clipboard-list"></i>
+                            <h5>No questions added yet</h5>
+                            <p>Fill out the form on the left to get started.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const typeSelect = document.querySelector("select[name='question_type']");
+    const mcqSection = document.getElementById("mcq-section");
+    const tfSection  = document.getElementById("tf-section");
+
+    if (!typeSelect) return;
+
+    // Remove blank default option if present
+    if (typeSelect.options[0] && typeSelect.options[0].value === "") {
+        typeSelect.remove(0);
+    }
+
+    function toggleSections() {
+        const val = typeSelect.value.toLowerCase();
+        const isMCQ = val.includes("mcq");
+        const isTF  = val.includes("tf") || val.includes("true") || val.includes("false");
+        mcqSection.classList.toggle("hidden-section", !isMCQ);
+        tfSection.classList.toggle("hidden-section",  !isTF);
+    }
+
+    toggleSections();
+    typeSelect.addEventListener("change", toggleSections);
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "users/admin_base.html" %}
+
+{% block content %}
+
+<h2>Core Subjects</h2>
+
+<a href="{% url 'add_core_subject' %}" class="btn btn-primary">
+Add Subject
+</a>
+
+<a href="{% url 'add_core_subject_pdf' %}" class="btn btn-success">
+Add PDF
+</a>
+
+<hr>
+
+{% for subject in subjects %}
+
+<h4>{{ subject.name }}</h4>
+
+<ul>
+
+{% for pdf in subject.pdfs.all %}
+
+<li>
+
+{{ pdf.title }}
+
+<a href="{{ pdf.pdf_file.url }}" target="_blank">
+Open
+</a>
+
+</li>
+
+{% endfor %}
+
+</ul>
+
+{% endfor %}
+
+{% endblock %}

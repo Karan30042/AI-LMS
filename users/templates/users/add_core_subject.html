@@ -1,0 +1,121 @@
+{% extends "users/admin_base.html" %}
+
+{% block content %}
+<style>
+    /* Aapki theme ke hisab se Form Card ka design */
+    .theme-card {
+        background-color: #ffffff;
+        border-radius: 12px; /* Screenshot ke rounded corners ke hisab se */
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04); /* Halka sa shadow */
+        padding: 30px;
+        max-width: 600px;
+        margin-top: 15px;
+    }
+
+    /* Page Heading aur Subtitle */
+    .page-title {
+        color: #0d6efd; /* Core Subjects wala Green Color */
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 5px;
+    }
+    .page-subtitle {
+        color: #6c757d;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    /* Django Form Elements (Inputs, Labels) ki styling */
+    .theme-card p {
+        margin-bottom: 15px;
+    }
+    .theme-card label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+        display: block;
+        font-size: 14px;
+    }
+    .theme-card input[type="text"],
+    .theme-card input[type="number"],
+    .theme-card select,
+    .theme-card textarea,
+    .theme-card input[type="file"] { /* File input ke liye styling add ki */
+        width: 100%;
+        padding: 10px 15px;
+        border: 1px solid #ced4da;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+    
+    /* Jab input par click ho toh Green highlight aayega */
+    .theme-card input:focus,
+    .theme-card select:focus,
+    .theme-card textarea:focus {
+        outline: none;
+        border-color: #0d6efd; 
+        box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15); /* Blue glow match kiya button se */
+    }
+
+    /* Save Button Styling */
+    .btn-save {
+        background-color: #0d6efd; /* Blue color matching logic */
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-save:hover {
+        background-color: #0b5ed7; /* Darker blue on hover */
+    }
+
+    .btn-cancel {
+        color: #6c757d;
+        text-decoration: none;
+        margin-left: 15px;
+        font-weight: 500;
+    }
+    .btn-cancel:hover {
+        color: #dc3545;
+    }
+</style>
+
+<!-- Heading Area -->
+<h2 class="page-title">
+    <!-- Icon aapke header ke hisab se (FontAwesome ya Bootstrap icon) -->
+    <i class="fas fa-book"></i> Add Subject
+</h2>
+<p class="page-subtitle">Add a new core subject to the platform</p>
+
+<!-- Form Container (White Card) -->
+<div class="theme-card">
+    <!-- Yahan change kiya hai: enctype="multipart/form-data" add kiya -->
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Django automatically fields render karega, styling upar CSS se lag jayegi -->
+        {{ form.as_p }}
+        
+        <div style="margin-top: 25px;">
+            <button type="submit" class="btn-save">
+                <i class="fas fa-save"></i> Save Subject
+            </button>
+            <a href="javascript:history.back()" class="btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+{% endblock %}
+
+

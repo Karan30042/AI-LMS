@@ -1,0 +1,507 @@
+{% extends 'users/student_base.html' %}
+
+{% block content %}
+
+<style>
+    /* Google Fonts import (Optional, but makes it look premium) */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    /* Main Container Setup */
+    .premium-practice-section {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        padding: 2rem 1rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* Modern Header */
+    .header-wrapper {
+        margin-bottom: 3rem;
+    }
+
+    .theme-heading {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #111827;
+        display: flex;
+        align-items: center;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.5rem;
+    }
+
+    .theme-heading::before {
+        content: "";
+        display: inline-block;
+        width: 6px;
+        height: 28px;
+        background: linear-gradient(135deg, #5b61f4 0%, #8b5cf6 100%);
+        margin-right: 12px;
+        border-radius: 6px;
+    }
+
+    .theme-subheading {
+        color: #6b7280;
+        font-size: 1rem;
+        margin-left: 18px;
+        font-weight: 400;
+    }
+
+    /* Advanced Grid System (Fixes single card stretch) */
+    .premium-grid {
+        display: grid;
+        /* Cards will be exactly 320px wide, no stretching */
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 2rem;
+    }
+
+    /* Ultra-Premium Card Design */
+    .premium-card {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 2.5rem 1.8rem 2rem 1.8rem;
+        position: relative;
+        border: 1px solid rgba(0, 0, 0, 0.04);
+        box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        /* Spring animation for hover */
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        z-index: 1;
+        overflow: hidden;
+    }
+
+    /* Top Accent Line */
+    .premium-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, #5b61f4, #8b5cf6);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .premium-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px -10px rgba(91, 97, 244, 0.15);
+        border-color: rgba(91, 97, 244, 0.2);
+    }
+
+    .premium-card:hover::before {
+        opacity: 1;
+    }
+
+    /* Floating Gradient Number Badge */
+    .premium-number {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: linear-gradient(135deg, #5b61f4 0%, #8b5cf6 100%);
+        color: #ffffff;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.1rem;
+        box-shadow: 0 6px 15px rgba(91, 97, 244, 0.3);
+        transform: rotate(-5deg);
+        transition: transform 0.3s ease;
+    }
+
+    .premium-card:hover .premium-number {
+        transform: rotate(0deg) scale(1.1);
+    }
+
+    /* Modern Icon Container */
+    .icon-wrapper {
+        width: 70px;
+        height: 70px;
+        background: #f5f5ff;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        color: #5b61f4;
+        transition: all 0.3s ease;
+    }
+
+    .premium-card:hover .icon-wrapper {
+        background: #5b61f4;
+        color: #ffffff;
+        transform: scale(1.05);
+    }
+
+    .icon-wrapper svg {
+        width: 32px;
+        height: 32px;
+    }
+
+    /* Typography inside Card */
+    .platform-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 0.5rem;
+    }
+
+    .platform-desc {
+        font-size: 0.875rem;
+        color: #6b7280;
+        margin-bottom: 2rem;
+        line-height: 1.5;
+    }
+
+    /* Premium Action Button */
+    .btn-action {
+        width: 100%;
+        background: #f8f9fa;
+        color: #4b5563;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 0.8rem 1.5rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin-top: auto;
+    }
+
+    .btn-action svg {
+        width: 18px;
+        height: 18px;
+        transition: transform 0.3s ease;
+    }
+
+    .premium-card:hover .btn-action {
+        background: #5b61f4;
+        color: #ffffff;
+        border-color: #5b61f4;
+        box-shadow: 0 8px 20px rgba(91, 97, 244, 0.25);
+    }
+
+    .premium-card:hover .btn-action svg {
+        transform: translateX(4px); /* Arrow moves right on hover */
+    }
+
+    /* Empty State */
+    .premium-empty {
+        grid-column: 1 / -1;
+        background: #ffffff;
+        border: 2px dashed #d1d5db;
+        border-radius: 20px;
+        padding: 4rem 2rem;
+        text-align: center;
+        color: #6b7280;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .premium-empty svg {
+        width: 48px;
+        height: 48px;
+        color: #9ca3af;
+    }
+</style>
+
+<div class="premium-practice-section"> 
+
+    <!-- Header Section -->
+    <div class="header-wrapper">
+        <div class="theme-heading">Coding Practice Platforms</div>
+        <div class="theme-subheading">Level up your Data Structures and Algorithms skills daily.</div>
+    </div>
+
+    <!-- Advanced CSS Grid -->
+    <div class="premium-grid">
+
+        {% for platform in platforms %}
+        
+        <div class="premium-card">
+            
+            <!-- Floating Number Badge -->
+            <div class="premium-number">{{ forloop.counter }}</div>
+            
+            <!-- Animated Icon -->
+            <div class="icon-wrapper">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+
+            <!-- Content -->
+            <div class="platform-title">{{ platform.name }}</div>
+            <div class="platform-desc">Master coding challenges and prepare for technical interviews.</div>
+
+            <!-- Action Button with Arrow -->
+            <a href="{{ platform.url }}" target="_blank" class="btn-action">
+                Start Practicing
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                </svg>
+            </a>
+
+        </div>
+
+        {% empty %}
+
+        <!-- Premium Empty State -->
+        <div class="premium-empty">
+            <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <div>
+                <h4 style="color: #374151; font-weight: 600; margin-bottom: 0.5rem;">No Platforms Available</h4>
+                <p style="margin: 0;">Coding platforms haven't been added yet. Please check back later.</p>
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% comment %} {% extends 'users/student_base.html' %}
+
+{% block content %}
+
+<style>
+    /* Section Heading Style */
+    .theme-heading {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1f2937;
+        display: flex;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .theme-heading::before {
+        content: "";
+        display: inline-block;
+        width: 4px;
+        height: 24px;
+        background-color: #5b61f4; 
+        margin-right: 10px;
+        border-radius: 4px;
+    }
+
+    /* Modern Grid Layout (Fixes the stretching issue) */
+    .platform-grid {
+        display: grid;
+        /* Yeh line cards ko automatically 3 ya 4 column me set karegi aur stretch hone se rokegi */
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem; /* Cards ke beech ka space */
+    }
+
+    /* Card Styling */
+    .platform-card {
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #f3f4f6;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+        transition: all 0.3s ease;
+        padding: 2rem 1.5rem 1.5rem 1.5rem; /* Top padding extra for number badge */
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative; /* Number badge ke liye zaruri hai */
+        height: 100%;
+    }
+
+    .platform-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(91, 97, 244, 0.1);
+        border-color: #e5e7eb;
+    }
+
+    /* Number Badge (1, 2, 3...) */
+    .platform-number {
+        position: absolute;
+        top: -15px; /* Card ke upar nikalne ke liye */
+        left: 20px;
+        background-color: #5b61f4;
+        color: white;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1rem;
+        box-shadow: 0 4px 8px rgba(91, 97, 244, 0.4);
+        border: 3px solid #f8f9fa; /* Background color ke sath match karne ke liye border */
+    }
+
+    /* Icon Container Styling */
+    .platform-icon-box {
+        width: 55px;
+        height: 55px;
+        background-color: #eff0fe; 
+        color: #5b61f4; 
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    .platform-icon-box svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    /* Platform Name */
+    .platform-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Button Styling */
+    .btn-theme-primary {
+        background-color: #5b61f4; 
+        color: #ffffff !important;
+        border: none;
+        border-radius: 50px; 
+        padding: 0.5rem 1.8rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        margin-top: auto; 
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .btn-theme-primary:hover {
+        background-color: #4338ca;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(67, 56, 202, 0.3);
+    }
+
+    /* Empty State */
+    .empty-state {
+        background: #f9fafb;
+        border: 1px dashed #d1d5db;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        color: #6b7280;
+        width: 100%;
+        grid-column: 1 / -1; /* Pura space lene ke liye */
+    }
+</style>
+
+<div class="container-fluid mt-4 px-md-4 mb-5"> 
+
+    <!-- Themed Heading -->
+    <div class="theme-heading">Coding Practice Platforms</div>
+
+    <!-- Modern CSS Grid Layout -->
+    <div class="platform-grid">
+
+        {% for platform in platforms %}
+        
+        <div class="platform-card">
+            
+            <!-- Dynamic Number Badge (1, 2, 3...) -->
+            <div class="platform-number">{{ forloop.counter }}</div>
+            
+            <!-- Generic Code Icon -->
+            <div class="platform-icon-box">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                </svg>
+            </div>
+
+            <!-- Platform Name -->
+            <div class="platform-name">{{ platform.name }}</div>
+
+            <!-- Action Button -->
+            <a href="{{ platform.url }}" 
+               target="_blank" 
+               class="btn-theme-primary">
+               Practice Now
+            </a>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-state">
+            <p class="mb-0">No coding platforms added yet. Please add them from the admin panel.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+ {% endcomment %}
+
+
+{% comment %} {% extends 'users/student_base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Coding Practice Platforms</h2>
+
+    <div class="row">
+
+        {% for platform in platforms %}
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card shadow p-3">
+
+                <h5>{{ platform.name }}</h5>
+
+                <a href="{{ platform.url }}"
+                   target="_blank"
+                   class="btn btn-success">
+
+                   Open Practice
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+            <p>No platforms added yet.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %} {% endcomment %}

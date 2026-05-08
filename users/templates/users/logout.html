@@ -1,0 +1,19 @@
+{% extends "users/base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Click below to Logout</h2>
+    
+    <!-- ERROR 405 FIX: Hidden Form Method -->
+    <!-- Ye form dikhega nahi, par background me logout ka kaam karega -->
+    <form id="logout-form" action="{% url 'logout' %}" method="post" style="display: none;">
+        {% csrf_token %}
+    </form>
+
+    <!-- Updated Logout Link -->
+    <!-- Jab ispe click karenge to JS form submit karega -->
+    <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="btn btn-danger">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends 'users/faculty_base.html' %}
+
+{% block content %}
+
+<style>
+    /* Page Container */
+    .dashboard-container {
+        padding: 30px;
+        background-color: #f4f6f9; /* Light grey background */
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        font-weight: 700;
+        font-size: 24px;
+        margin-bottom: 25px;
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 15px;
+    }
+
+    /* Card Styling */
+    .table-card {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        overflow: hidden;
+        border: 1px solid #eef2f7;
+    }
+
+    /* Table Styling */
+    .styled-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+    .styled-table th {
+        background-color: #f8f9fa;
+        color: #6c757d;
+        text-align: left;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+        padding: 18px 25px;
+        border-bottom: 2px solid #eef2f7;
+    }
+
+    .styled-table td {
+        padding: 18px 25px;
+        border-bottom: 1px solid #eef2f7;
+        vertical-align: middle;
+    }
+
+    .styled-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .styled-table tbody tr:hover {
+        background-color: #fcfcfc;
+    }
+
+    /* Assignment Title */
+    .assignment-title {
+        color: #2c3e50;
+        font-weight: 600;
+        font-size: 15px;
+    }
+
+    /* Student Info Section */
+    .student-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .student-avatar {
+        width: 42px;
+        height: 42px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Purple Gradient */
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 18px;
+        text-transform: uppercase;
+    }
+
+    .student-details {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .student-name {
+        font-weight: 600;
+        color: #333;
+        font-size: 14px;
+    }
+
+    .student-email {
+        font-size: 12px;
+        color: #888;
+        margin-top: 3px;
+    }
+
+    /* Status Badge */
+    .status-badge {
+        background-color: #fff3cd; /* Yellow background */
+        color: #856404; /* Dark yellow text */
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-block;
+        letter-spacing: 0.5px;
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px;
+        color: #6c757d;
+    }
+    
+    .empty-icon {
+        font-size: 48px;
+        margin-bottom: 15px;
+        display: block;
+    }
+</style>
+
+<div class="dashboard-container">
+    <h2 class="page-title">Pending Assignment Submissions</h2>
+
+    <div class="table-card">
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th width="40%">Assignment Name</th>
+                    <th width="40%">Student Details</th>
+                    <th width="20%">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in pending_data %}
+                <tr>
+                    <!-- 1. Assignment Name -->
+                    <td>
+                        <div class="assignment-title">{{ item.assignment.title }}</div>
+                    </td>
+
+                    <!-- 2. Student Details -->
+                    <td>
+                        <div class="student-info">
+                            <!-- Avatar (First letter of name) -->
+                            <div class="student-avatar">
+                                {% if item.student.first_name %}
+                                    {{ item.student.first_name|slice:":1" }}
+                                {% else %}
+                                    {{ item.student.username|slice:":1" }}
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Name & Email -->
+                            <div class="student-details">
+                                <span class="student-name">
+                                    {% if item.student.first_name %}
+                                        {{ item.student.first_name }} {{ item.student.last_name }}
+                                    {% else %}
+                                        {{ item.student.username }}
+                                    {% endif %}
+                                </span>
+                                <span class="student-email">{{ item.student.email }}</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!-- 3. Status Badge -->
+                    <td>
+                        <span class="status-badge">Pending </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <!-- Empty State (No Assignments) -->
+                <tr>
+                    <td colspan="3" class="empty-state">
+                        <span class="empty-icon">🎉</span>
+                        <h3 style="margin: 0; color: #2c3e50;">All caught up!</h3>
+                        <p style="margin-top: 5px;">No pending assignments to review.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

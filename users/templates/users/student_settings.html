@@ -1,0 +1,547 @@
+{% extends "users/student_base.html" %}
+
+{% block content %}
+
+<!-- Ultimate Premium CSS -->
+<style>
+    /* Page Heading */
+    .page-title {
+        font-family: 'Inter', sans-serif;
+        font-weight: 800;
+        font-size: 26px;
+        color: #1a1b20;
+        margin-bottom: 24px;
+    }
+
+    /* Main Card Layout */
+    .theme-card {
+        background-color: #ffffff;
+        border-radius: 16px; 
+        border: 1px solid #eef0f4;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
+        padding: 32px;
+        max-width: 850px;
+    }
+
+    /* Section Headings */
+    .section-title {
+        font-size: 19px;
+        font-weight: 700;
+        color: #1a1b20;
+        margin-bottom: 6px;
+    }
+    
+    .section-subtitle {
+        color: #6c757d; 
+        font-size: 14px; 
+        margin-bottom: 24px;
+    }
+
+    /* Edit Profile Outline Button */
+    .btn-theme-outline {
+        background-color: #ffffff;
+        color: #7b61ff; 
+        border: 1px solid #7b61ff;
+        border-radius: 8px;
+        padding: 8px 20px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn-theme-outline:hover {
+        background-color: #7b61ff;
+        color: #ffffff;
+    }
+
+    /* Divider */
+    .theme-divider {
+        border: 0;
+        height: 1px;
+        background: #eef0f4;
+        margin: 32px 0;
+    }
+
+    /* --------------------------------------------------- */
+    /* 1. BOX KE ANDAR LABEL (PREMIUM INPUT BOX)           */
+    /* --------------------------------------------------- */
+    .grid-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr; 
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .premium-input-box {
+        position: relative;
+        background-color: #fcfcfd;
+        border: 1px solid #e2e2e8;
+        border-radius: 12px;
+        padding: 10px 16px 8px 16px;
+        transition: all 0.3s ease;
+    }
+
+    .premium-input-box:focus-within {
+        border-color: #7b61ff;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(123, 97, 255, 0.12);
+    }
+
+    .premium-input-box label {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #7b61ff; 
+        font-weight: 800;
+        margin-bottom: 2px;
+    }
+
+    /* 🔥 STYLING THE SELECT DROPDOWN 🔥 */
+    .premium-input-box select {
+        width: 100%;
+        border: none;
+        background: transparent;
+        padding: 4px 20px 4px 0; 
+        font-size: 16px;
+        font-weight: 600;
+        color: #1a1b20;
+        outline: none;
+        -webkit-appearance: none; 
+        -moz-appearance: none;
+        appearance: none; 
+        cursor: pointer;
+        /* Custom Modern SVG Arrow */
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%237b61ff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right center;
+    }
+
+    /* --------------------------------------------------- */
+    /* 2. LIGHT / DARK MODE SLIDING TOGGLE BUTTON          */
+    /* --------------------------------------------------- */
+    .theme-toggle-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #fcfcfd;
+        padding: 16px 20px;
+        border-radius: 12px;
+        border: 1px solid #e2e2e8;
+    }
+
+    .theme-toggle-label {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1a1b20;
+    }
+
+    input[name="dark_mode"] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 130px;
+        height: 44px;
+        background-color: #eef0f4;
+        border-radius: 22px;
+        position: relative;
+        cursor: pointer;
+        outline: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 2px solid #e2e2e8;
+    }
+
+    input[name="dark_mode"]::after {
+        content: '☀️ Light';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 66px;
+        height: 36px;
+        background-color: #ffffff;
+        border-radius: 18px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 700;
+        color: #1a1b20;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    input[name="dark_mode"]:checked {
+        background-color: #1a1b20;
+        border-color: #1a1b20;
+    }
+
+    input[name="dark_mode"]:checked::after {
+        content: '🌙 Dark';
+        left: 58px; 
+        background-color: #333333;
+        color: #ffffff;
+    }
+
+    /* --------------------------------------------------- */
+    /* 3. PASSWORD SECTION STYLING                         */
+    /* --------------------------------------------------- */
+    .password-wrapper {
+        background-color: #f9f9fb; 
+        padding: 24px;
+        border-radius: 12px;
+        border: 1px solid #eef0f4;
+    }
+
+    .password-section p {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 20px;
+    }
+
+    .password-section label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1a1b20;
+        margin-bottom: 8px;
+    }
+
+    .password-section input[type="password"], 
+    .password-section input[type="text"] {
+        width: 100%;
+        max-width: 450px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        border: 1px solid #d1d1d8;
+        background-color: #ffffff;
+        font-size: 15px;
+        color: #1a1b20;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+
+    .password-section input:focus {
+        border-color: #7b61ff;
+        box-shadow: 0 0 0 4px rgba(123, 97, 255, 0.12);
+    }
+
+    .password-section ul {
+        list-style: none;
+        padding: 16px;
+        margin: -5px 0 24px 0;
+        background-color: #f4f0ff; 
+        border-left: 4px solid #7b61ff; 
+        border-radius: 0 8px 8px 0;
+        max-width: 600px;
+    }
+
+    .password-section ul li {
+        color: #4a4a68;
+        font-size: 13px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: flex-start;
+        line-height: 1.5;
+    }
+
+    .password-section ul li::before {
+        content: '✓'; 
+        color: #7b61ff;
+        font-weight: bold;
+        margin-right: 8px;
+    }
+
+    .password-section .helptext {
+        font-size: 12px;
+        color: #888;
+        margin-top: 6px;
+    }
+
+    /* Submit Button */
+    .btn-theme-solid {
+        background-color: #7b61ff;
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        padding: 14px 32px;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 24px;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 4px 14px rgba(123, 97, 255, 0.25);
+    }
+
+    .btn-theme-solid:hover {
+        background-color: #654ce5; 
+        box-shadow: 0 6px 20px rgba(123, 97, 255, 0.35);
+        transform: translateY(-2px);
+    }
+    
+    /* Error Messages Styling */
+    .error-text {
+        color: #e63946;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 4px;
+        display: block;
+    }
+</style>
+
+<!-- HTML Content -->
+<h2 class="page-title">Student Settings</h2>
+
+<div class="theme-card">
+    
+    <!-- Top Section: Account Details -->
+    <h5 class="section-title">Account Details</h5>
+    <p class="section-subtitle">Manage your personal information and profile picture.</p>
+    <a href="{% url 'edit_profile' %}" class="btn-theme-outline">
+        <i class="fas fa-edit"></i> Edit Profile
+    </a>
+
+    <hr class="theme-divider">
+
+    <!-- Form Starts Here with novalidate -->
+    <form method="POST" novalidate>
+        {% csrf_token %}
+
+        <!-- Middle Section: Learning Preferences -->
+        <h5 class="section-title">Learning Preferences</h5>
+        <p class="section-subtitle">Update your skill level and app display settings.</p>
+
+        <!-- GRID ROW for Boxes side by side -->
+        <div class="grid-row">
+            
+            <!-- Box 1: Skill Level -->
+            <div class="premium-input-box">
+                <label>Skill Level</label>
+                <select name="skill_level" id="id_skill_level">
+                    <option value="Beginner" {% if form.skill_level.value == 'Beginner' %}selected{% endif %}>Beginner</option>
+                    <option value="Intermediate" {% if form.skill_level.value == 'Intermediate' %}selected{% endif %}>Intermediate</option>
+                    <option value="Advanced" {% if form.skill_level.value == 'Advanced' %}selected{% endif %}>Advanced</option>
+                </select>
+            </div>
+
+            <!-- Box 2: Semester -->
+            <div class="premium-input-box">
+                <label>Current Semester</label>
+                <select name="semester" id="id_semester">
+                    <option value="Semester 1" {% if form.semester.value == 'Semester 1' %}selected{% endif %}>Semester 1</option>
+                    <option value="Semester 2" {% if form.semester.value == 'Semester 2' %}selected{% endif %}>Semester 2</option>
+                    <option value="Semester 3" {% if form.semester.value == 'Semester 3' %}selected{% endif %}>Semester 3</option>
+                    <option value="Semester 4" {% if form.semester.value == 'Semester 4' %}selected{% endif %}>Semester 4</option>
+                    <option value="Semester 5" {% if form.semester.value == 'Semester 5' %}selected{% endif %}>Semester 5</option>
+                    <option value="Semester 6" {% if form.semester.value == 'Semester 6' %}selected{% endif %}>Semester 6</option>
+                    <option value="Semester 7" {% if form.semester.value == 'Semester 7' %}selected{% endif %}>Semester 7</option>
+                    <option value="Semester 8" {% if form.semester.value == 'Semester 8' %}selected{% endif %}>Semester 8</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- Dark Mode Toggle Row -->
+        {% comment %} <div class="theme-toggle-container">
+            <span class="theme-toggle-label">App Appearance</span>
+            {{ form.dark_mode }}
+        </div> {% endcomment %}
+
+        <hr class="theme-divider">
+
+        <!-- Bottom Section: Change Password -->
+        <h5 class="section-title">Change Password</h5>
+        <p class="section-subtitle">Ensure your account is using a long, random password to stay secure. (Leave blank to keep the current password)</p>
+        
+        <div class="password-wrapper">
+            <div class="password-section">
+                <!-- ✅ Hardcoded password fields WITHOUT required attribute -->
+                
+                <p>
+                    <label>Old Password</label>
+                    <input type="password" name="old_password" placeholder="Enter your current password">
+                </p>
+
+                <p>
+                    <label>New Password</label>
+                    <input type="password" name="new_password1" placeholder="Enter new password">
+                </p>
+
+                <ul>
+                    <li>Your password can't be too similar to your personal information.</li>
+                    <li>Your password must contain at least 8 characters.</li>
+                    <li>Your password can't be a commonly used password or entirely numeric.</li>
+                </ul>
+
+                <p>
+                    <label>Confirm New Password</label>
+                    <input type="password" name="new_password2" placeholder="Confirm your new password">
+                </p>
+
+                <!-- Backend Errors Display for Passwords -->
+                {% if password_form.errors %}
+                    <div style="margin-top: 15px; background: #fff0f0; padding: 10px 15px; border-left: 4px solid #e63946; border-radius: 6px;">
+                        {% for field in password_form %}
+                            {% for error in field.errors %}
+                                <span class="error-text">⚠ {{ field.label }}: {{ error }}</span>
+                            {% endfor %}
+                        {% endfor %}
+                        {% for error in password_form.non_field_errors %}
+                            <span class="error-text">⚠ {{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn-theme-solid">
+            <i class="fas fa-check-circle"></i> Save Settings
+        </button>
+
+    </form>
+</div>
+
+{% endblock %}
+
+
+
+
+{% comment %} orignal code  {% endcomment %}
+{% comment %} 
+{% extends "users/student_base.html" %}
+
+{% block content %}
+
+<!-- Custom CSS for Theme Matching -->
+<style>
+    /* Page Heading Style (Matches 'Dashboard' heading) */
+    .page-title {
+        font-family: 'Inter', sans-serif; /* Ya jo bhi font aapki theme me hai */
+        font-weight: 700;
+        font-size: 24px;
+        color: #1a1b20;
+        margin-bottom: 24px;
+    }
+
+    /* Card Style (Matches your 'My Courses' cards) */
+    .theme-card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #f0f0f0; /* Very light border */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03); /* Soft shadow */
+        padding: 24px;
+        max-width: 800px; /* Thoda restrict kiya taki faila hua na lage */
+    }
+
+    /* Section Headings inside card */
+    .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333333;
+        margin-bottom: 16px;
+    }
+
+    /* Button Style (Matches the 'Edit Profile' button in your purple banner) */
+    .btn-theme-outline {
+        background-color: #ffffff;
+        color: #7b61ff; /* Theme Purple Color */
+        border: 1px solid #7b61ff;
+        border-radius: 8px;
+        padding: 8px 20px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+
+    .btn-theme-outline:hover {
+        background-color: #7b61ff;
+        color: #ffffff;
+    }
+
+    /* Divider */
+    .theme-divider {
+        border: 0;
+        height: 1px;
+        background: #e9ecef;
+        margin: 24px 0;
+    }
+
+    /* Learning Settings Info Rows */
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        color: #6c757d;
+        font-size: 15px;
+        font-weight: 500;
+    }
+
+    .info-value {
+        color: #212529;
+        font-size: 15px;
+        font-weight: 600;
+        background-color: #f4f6f9; /* Light background for values like the 'Beginner' badge */
+        padding: 4px 12px;
+        border-radius: 20px;
+    }
+</style>
+
+<!-- HTML Content -->
+<h2 class="page-title">Student Settings</h2>
+
+<div class="theme-card">
+    
+    <!-- Account Settings Section -->
+    <h5 class="section-title">Account Settings</h5>
+    <p style="color: #6c757d; font-size: 14px; margin-bottom: 16px;">
+        Manage your personal information and profile details.
+    </p>
+    <a href="{% url 'edit_profile' %}" class="btn-theme-outline">
+        <i class="fas fa-edit"></i> Edit Profile
+    </a>
+
+    <hr class="theme-divider">
+
+    <!-- Learning Settings Section -->
+    <h5 class="section-title">Learning Settings</h5>
+    
+    <div class="info-row">
+        <span class="info-label">Skill Level</span>
+        <!-- Added badge style similar to your yellow 'BEGINNER' badge -->
+        <span class="info-value">
+            {{ request.user.profile.skill_level|default:"Beginner" }}
+        </span>
+    </div>
+
+    <div class="info-row">
+        <span class="info-label">Current Semester</span>
+        <span class="info-value">
+            Semester {{ request.user.profile.semester|default:"1" }}
+        </span>
+    </div>
+
+</div>
+
+{% endblock %} {% endcomment %}
+
+ 
+
+

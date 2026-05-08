@@ -1,0 +1,227 @@
+{% extends 'users/student_base.html' %}
+
+{% block content %}
+<style>
+    /* 1. Main Reset: Page fix rahega */
+    html, body {
+        height: 100vh;
+        overflow: hidden !important; 
+        background-color: #f4f7fe;
+        margin: 0;
+    }
+
+    /* 2. Main Wrapper */
+    .viewport-fix {
+        height: calc(100vh - 80px); /* Navbar height ke hisab se adjust karein */
+        display: flex;
+        flex-direction: column;
+        padding: 20px 40px;
+        box-sizing: border-box;
+    }
+
+    /* 3. Top Header Section */
+    .dashboard-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-shrink: 0; 
+    }
+
+    .dashboard-head h2 {
+        font-weight: 850;
+        font-size: 1.8rem;
+        color: #1B2559;
+        margin: 0;
+    }
+
+    /* =========================================
+       NEW: SCROLLABLE CONTAINER FOR MULTIPLE ASSIGNMENTS
+       ========================================= */
+    .assignments-scroll-container {
+        flex: 1;
+        overflow-y: auto; /* Ye extra assignments ko scroll karne dega */
+        display: flex;
+        flex-direction: column;
+        gap: 30px; /* Har assignment ke beech ka gap */
+        padding-right: 15px; /* Scrollbar ke liye jagah */
+        padding-bottom: 30px;
+    }
+
+    /* Custom Scrollbar assignments container ke liye */
+    .assignments-scroll-container::-webkit-scrollbar {
+        width: 6px;
+    }
+    .assignments-scroll-container::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+
+    /* 4. Split Layout Container (For Each Assignment) */
+    .split-layout {
+        display: grid;
+        grid-template-columns: 350px 1fr; 
+        gap: 20px;
+        min-height: 350px; /* Ek assignment box ki minimum height */
+    }
+
+    /* 5. Left Info Card */
+    .side-info-card {
+        background: white;
+        border-radius: 24px;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 10px 30px rgba(112, 144, 176, 0.1);
+        border: 1px solid #eef2f6;
+    }
+
+    .course-badge {
+        background: #f0f3ff;
+        color: #4318FF;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-weight: 800;
+        font-size: 12px;
+        display: inline-block;
+    }
+
+    .assign-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: #1B2559;
+        margin-top: 15px;
+    }
+
+    .date-info {
+        margin-top: 20px;
+        font-weight: 600;
+        color: #ef4444;
+        font-size: 14px;
+    }
+
+    /* 6. Right Content Card (Question) */
+    .content-main-card {
+        background: white;
+        border-radius: 24px;
+        padding: 35px;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 30px rgba(112, 144, 176, 0.1);
+    }
+
+    .label-text {
+        font-size: 13px;
+        font-weight: 800;
+        color: #A3AED0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Question Box */
+    .instruction-view {
+        flex: 1;
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 25px;
+        color: #2B3674;
+        font-size: 18px; 
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-y: auto; 
+        border: 1px solid #edf2f7;
+    }
+
+    /* 7. Action Button */
+    .submit-btn-new {
+        background: #4318FF;
+        color: white;
+        text-align: center;
+        padding: 16px;
+        border-radius: 16px;
+        font-weight: 800;
+        font-size: 16px;
+        text-decoration: none;
+        transition: 0.3s;
+        box-shadow: 0 10px 20px rgba(67, 24, 255, 0.2);
+        display: block; /* Ensures button takes proper shape */
+    }
+
+    .submit-btn-new:hover {
+        background: #3113ba;
+        transform: translateY(-2px);
+        color: white;
+        text-decoration: none;
+    }
+
+    .instruction-view::-webkit-scrollbar {
+        width: 4px;
+    }
+    .instruction-view::-webkit-scrollbar-thumb {
+        background: #e2e8f0;
+        border-radius: 10px;
+    }
+</style>
+
+<div class="viewport-fix">
+    <!-- Header Area -->
+    <div class="dashboard-head">
+        <h2>My Assignments</h2>
+        <div style="background: white; padding: 6px 15px; border-radius: 10px; font-weight: 700; color: #4318FF; font-size: 14px;">
+            <!-- Yaha maine dynamic count laga diya hai -->
+        </div>
+    </div>
+
+    <!-- NEW: Ye container sare assignments ko scrollable list me rakhega -->
+    <div class="assignments-scroll-container">
+        {% for assignment in assignments %}
+        <div class="split-layout">
+            <!-- Left: Details -->
+            <div class="side-info-card">
+                <div>
+                    <span class="course-badge">{{ assignment.course.title }}</span>
+                    <h1 class="assign-title">{{ assignment.title }}</h1>
+                    <div class="date-info">
+                        {% comment %} <i class="far fa-calendar-alt mr-1"></i> Due: {{ assignment.due_date|date:"D, d M Y" }} {% endcomment %}
+                    </div>
+                </div>
+
+                <!-- Illustration to fill space -->
+                <div style="text-align: center; opacity: 0.1; margin: 20px 0;">
+                    <i class="fas fa-code-branch" style="font-size: 100px; color: #1B2559;"></i>
+                </div>
+
+                <!-- Django Dynamic URL automatically har assignment ki alag ID pass karega -->
+                <a href="{% url 'submit_assignment' assignment.id %}" class="submit-btn-new">
+                    Submit Solution <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+
+            <!-- Right: Requirements -->
+            <div class="content-main-card">
+                <div class="label-text">
+                    <i class="fas fa-terminal"></i> Task Requirements
+                </div>
+                <div class="instruction-view">
+{{ assignment.description }}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; padding-top: 100px;">
+            <i class="fas fa-clipboard-check" style="font-size: 60px; color: #cbd5e1; margin-bottom: 20px;"></i>
+            <h3 style="color: #A3AED0;">No assignments found. Great job!</h3>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}
+
+

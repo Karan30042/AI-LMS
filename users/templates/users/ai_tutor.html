@@ -1,0 +1,793 @@
+{% extends 'users/student_base.html' %}
+{% load static %}
+
+{% block title %}AI Tutor{% endblock %}
+
+{% block content %}
+
+<style>
+    /* --- Page Specific Variables --- */
+    :root {
+        --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --danger-color: #ef4444;
+    }
+
+    /* 
+       FIX: Main Content ko Full Height diya hai 
+       taaki chatbox neeche tak stretch kare 
+    */
+    .main-content {
+        display: flex;
+        flex-direction: column;
+        height: 100vh; /* Pura screen height */
+        overflow: hidden; /* Double scrollbar hatane ke liye */
+        padding-bottom: 20px; /* Thoda gap neeche */
+    }
+
+    /* Header styling */
+    .page-header { 
+        margin-bottom: 15px; 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center;
+        flex-shrink: 0; /* Header shrink nahi hoga */
+    }
+    .page-header h2 { font-size: 1.6rem; color: var(--text-dark); margin: 0; display: flex; align-items: center; gap: 10px; }
+    .page-header p { color: var(--text-light); margin: 0; font-size: 0.9rem; margin-top: 5px; }
+
+    /* Clear Chat Button */
+    .clear-btn {
+        text-decoration: none;
+        color: var(--danger-color);
+        border: 1px solid var(--danger-color);
+        padding: 8px 15px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: 0.3s;
+        display: flex; 
+        align-items: center;
+        gap: 6px;
+        background: white;
+        white-space: nowrap;
+    }
+    .clear-btn:hover { background-color: #fee2e2; }
+
+    /* --- AI TUTOR CHAT CARD (FIXED HEIGHT) --- */
+    .tutor-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #e5e7eb;
+        
+        /* Ye line sabse jaruri hai size bada karne ke liye */
+        flex: 1; 
+        height: 100%; 
+        
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .chat-body {
+        flex: 1; /* Baki bachi jagah lega */
+        padding: 25px;
+        overflow-y: auto; /* Scroll sirf yaha hoga */
+        display: flex;
+        flex-direction: column;
+        gap: 20px; 
+        background-color: #ffffff;
+        scroll-behavior: smooth;
+    }
+
+    /* --- CHAT BUBBLES --- */
+    .message-row { display: flex; flex-direction: column; max-width: 85%; } /* Width thoda badhaya */
+    
+    /* User */
+    .user-row { align-self: flex-end; align-items: flex-end; }
+    .user-bubble {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 15px 15px 0 15px;
+        box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+    .user-label { font-size: 0.75rem; color: var(--text-light); margin-bottom: 4px; margin-right: 5px; }
+
+    /* AI */
+    .ai-row { align-self: flex-start; align-items: flex-start; }
+    .ai-bubble {
+        background-color: #f3f4f6;
+        color: var(--text-dark);
+        padding: 15px 25px;
+        border-radius: 15px 15px 15px 0;
+        border: 1px solid #e5e7eb;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+    .ai-label { font-size: 0.75rem; color: var(--text-light); margin-bottom: 4px; margin-left: 5px; display: flex; align-items: center; gap: 5px; }
+
+    /* Timer Info */
+    .response-time {
+        font-size: 0.7rem; color: #6b7280; margin-top: 5px; display: flex; align-items: center; gap: 4px;
+    }
+
+    /* Thinking Animation */
+    .thinking-dots { display: inline-flex; gap: 4px; }
+    .thinking-dots span {
+        width: 6px; height: 6px; background-color: #9ca3af; border-radius: 50%;
+        animation: bounce 1.4s infinite ease-in-out both;
+    }
+    .thinking-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .thinking-dots span:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+    .empty-state { 
+        margin: auto; 
+        text-align: center; 
+        display: flex; 
+        flex-direction: column; 
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+    }
+
+    /* Footer Input Area */
+    .chat-footer { 
+        padding: 20px; 
+        background: white; 
+        border-top: 1px solid #f3f4f6; 
+    }
+
+    .input-wrapper {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        padding: 8px 15px; /* Thoda bada kiya */
+        transition: 0.3s;
+    }
+    .input-wrapper:focus-within { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
+    .input-wrapper input { flex: 1; border: none; background: transparent; padding: 12px; outline: none; font-size: 1rem; color: var(--text-dark); }
+    
+    .send-btn {
+        background: var(--primary-color);
+        color: white; border: none; width: 45px; height: 45px;
+        border-radius: 10px; cursor: pointer; transition: 0.3s;
+        display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+    .send-btn:hover { background: #4f46e5; transform: scale(1.05); }
+    .send-btn:disabled { background: #c7c7c7; cursor: not-allowed; }
+</style>
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h2>
+            <i class="fas fa-robot" style="color: var(--primary-color);"></i> 
+            Ask AI Tutor
+        </h2>
+        <p>Personalized academic support and doubt solving.</p>
+    </div>
+
+    <a href="{% url 'clear_chat' %}" 
+       id="clearChatBtn" 
+       class="clear-btn" 
+       style="{% if not chats %}display: none;{% endif %}"
+       onclick="return confirm('Are you sure you want to clear the chat history?');">
+        <i class="fas fa-trash-alt"></i> Clear Chat
+    </a>
+</div>
+
+<!-- Chat Card (Full Height) -->
+<div class="tutor-card">
+    
+    <!-- Messages Area -->
+    <div class="chat-body" id="chatContainer">
+        
+        {% for chat in chats %}
+            <!-- USER -->
+            <div class="message-row user-row">
+                <span class="user-label">You</span>
+                <div class="user-bubble">{{ chat.question }}</div>
+            </div>
+
+            <!-- AI -->
+            <div class="message-row ai-row">
+                <span class="ai-label"><i class="fas fa-robot"></i> AI Tutor</span>
+                <div class="ai-bubble">{{ chat.answer|linebreaks }}</div>
+            </div>
+        {% empty %}
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState">
+                <i class="fas fa-robot" style="font-size: 4rem; color: #e5e7eb; margin-bottom: 20px;"></i>
+                <h3 style="color: var(--text-dark); margin-bottom: 5px;">How can I help you today?</h3>
+                <p style="color: var(--text-light);">Ask me about your courses, assignments, or any topic.</p>
+            </div>
+        {% endfor %}
+
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-footer">
+        <form id="chatForm" method="POST">
+            {% csrf_token %}
+            <div class="input-wrapper">
+                <input type="text" id="questionInput" name="question" placeholder="Type your question here..." autocomplete="off" required>
+                <button type="submit" class="send-btn" id="sendBtn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<!-- JS Logic (Same as before) -->
+<script>
+    const chatContainer = document.getElementById('chatContainer');
+    const chatForm = document.getElementById('chatForm');
+    const questionInput = document.getElementById('questionInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const emptyState = document.getElementById('emptyState');
+    const clearChatBtn = document.getElementById('clearChatBtn'); 
+
+    // Auto scroll to bottom
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+
+    chatForm.addEventListener('submit', function(e) {
+        e.preventDefault(); 
+        const questionText = questionInput.value.trim();
+        if (!questionText) return;
+
+        if (clearChatBtn) clearChatBtn.style.display = 'flex';
+        if (emptyState) emptyState.style.display = 'none';
+
+        appendMessage('user', questionText);
+        questionInput.value = ''; 
+        sendBtn.disabled = true;  
+
+        const thinkingId = 'thinking-' + Date.now();
+        appendThinkingBubble(thinkingId);
+        scrollToBottom();
+
+        const startTime = performance.now();
+        const formData = new FormData();
+        formData.append('question', questionText);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+
+        fetch(window.location.href, { 
+            method: 'POST', body: formData, headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.json()) 
+        .then(data => {
+            const timeTaken = ((performance.now() - startTime) / 1000).toFixed(2); 
+            document.getElementById(thinkingId)?.remove();
+
+            if (data.answer) appendMessage('ai', data.answer, timeTaken);
+            else if (data.error) appendMessage('ai', "Error: " + data.error);
+        })
+        .catch(error => {
+            document.getElementById(thinkingId)?.remove();
+            appendMessage('ai', "Something went wrong. Please try again.");
+        })
+        .finally(() => {
+            sendBtn.disabled = false;
+            scrollToBottom();
+            questionInput.focus();
+        });
+    });
+
+    function scrollToBottom() { chatContainer.scrollTop = chatContainer.scrollHeight; }
+
+    function appendThinkingBubble(id) {
+        const rowDiv = document.createElement('div');
+        rowDiv.classList.add('message-row', 'ai-row');
+        rowDiv.id = id;
+        rowDiv.innerHTML = `
+            <span class="ai-label"><i class="fas fa-robot"></i> AI Tutor</span>
+            <div class="ai-bubble">
+                <span class="thinking-dots"><span></span><span></span><span></span></span>
+                <span style="margin-left:8px; font-size:0.9em; color:#6b7280;">Thinking...</span>
+            </div>`;
+        chatContainer.appendChild(rowDiv);
+    }
+
+    function appendMessage(sender, text, timeTaken = null) {
+        const rowDiv = document.createElement('div');
+        if (sender === 'user') {
+            rowDiv.classList.add('message-row', 'user-row');
+            rowDiv.innerHTML = `<span class="user-label">You</span><div class="user-bubble">${escapeHtml(text)}</div>`;
+        } else {
+            rowDiv.classList.add('message-row', 'ai-row');
+            let timerHtml = timeTaken ? `<div class="response-time"><i class="fas fa-stopwatch"></i> ${timeTaken}s</div>` : '';
+            rowDiv.innerHTML = `<span class="ai-label"><i class="fas fa-robot"></i> AI Tutor</span><div class="ai-bubble">${text.replace(/\n/g, '<br>')}${timerHtml}</div>`;
+        }
+        chatContainer.appendChild(rowDiv);
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+</script>
+
+{% endblock %}
+
+
+{% comment %} {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tutor | NextGen LMS</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #6366f1; 
+            --bg-color: #f3f4f6;
+            --sidebar-width: 260px;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --danger-color: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body { background-color: var(--bg-color); display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            padding: 20px;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links { list-style: none; }
+        .nav-links li { margin-bottom: 10px; }
+        
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 15px;
+            text-decoration: none;
+            color: var(--text-light);
+            border-radius: 10px;
+            transition: 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: #e0e7ff;
+            color: var(--primary-color);
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Header styling */
+        .page-header { 
+            margin-bottom: 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-end; 
+        }
+        .page-header h2 { font-size: 1.8rem; color: var(--text-dark); margin-bottom: 5px; }
+        .page-header p { color: var(--text-light); }
+
+        /* Clear Chat Button Style */
+        .clear-btn {
+            text-decoration: none;
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.3s;
+            display: flex; /* Changed via JS/HTML logic */
+            align-items: center;
+            gap: 8px;
+            background: white;
+        }
+        
+        .clear-btn:hover {
+            background-color: #fee2e2;
+        }
+
+        /* --- AI TUTOR CHAT CARD --- */
+        .tutor-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid #e5e7eb;
+            flex: 1; 
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px; 
+            background-color: #ffffff;
+            scroll-behavior: smooth;
+        }
+
+        /* --- CHAT BUBBLES --- */
+        .message-row { display: flex; flex-direction: column; max-width: 80%; }
+        
+        /* User */
+        .user-row { align-self: flex-end; align-items: flex-end; }
+        .user-bubble {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 15px 15px 0 15px;
+            box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .user-label { font-size: 0.75rem; color: var(--text-light); margin-bottom: 4px; margin-right: 5px; }
+
+        /* AI */
+        .ai-row { align-self: flex-start; align-items: flex-start; }
+        .ai-bubble {
+            background-color: #f3f4f6;
+            color: var(--text-dark);
+            padding: 15px 20px;
+            border-radius: 15px 15px 15px 0;
+            border: 1px solid #e5e7eb;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            position: relative;
+        }
+        .ai-label { font-size: 0.75rem; color: var(--text-light); margin-bottom: 4px; margin-left: 5px; display: flex; align-items: center; gap: 5px; }
+
+        /* Timer Info Style */
+        .response-time {
+            font-size: 0.7rem;
+            color: #6b7280;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Thinking Animation */
+        .thinking-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+        .thinking-dots span {
+            width: 6px;
+            height: 6px;
+            background-color: #9ca3af;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .thinking-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .thinking-dots span:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .empty-state { margin: auto; text-align: center; }
+
+        /* Footer */
+        .chat-footer { padding: 20px; background: white; border-top: 1px solid #f3f4f6; }
+
+        .input-wrapper {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            padding: 5px 15px;
+            transition: 0.3s;
+        }
+        .input-wrapper:focus-within { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
+        .input-wrapper input { flex: 1; border: none; background: transparent; padding: 12px; outline: none; font-size: 1rem; color: var(--text-dark); }
+        
+        .send-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 42px; height: 42px;
+            border-radius: 10px; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .send-btn:hover { background: #4f46e5; transform: scale(1.05); }
+        .send-btn:disabled { background: #c7c7c7; cursor: not-allowed; }
+
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="brand">
+            <i class="fas fa-graduation-cap"></i> NextGen LMS
+        </div>
+        <ul class="nav-links">
+            <li><a href="{% url 'dashboard' %}"><i class="fas fa-th-large"></i> Dashboard</a></li>
+            <li><a href="{% url 'all_courses' %}"><i class="fas fa-search"></i> All Courses</a></li>
+            <li><a href="#"><i class="fas fa-file-alt"></i> Assignments</a></li>
+            <li><a href="#"><i class="fas fa-bolt"></i> Quizzes</a></li>
+            <li><a href="{% url 'ai_tutor' %}" class="active"><i class="fas fa-robot"></i> AI Tutor</a></li>
+            <li><a href="{% url 'career_hub' %}"><i class="fas fa-chart-line"></i> Career Hub</a></li>
+            <li><a href="{% url 'edit_profile' %}"><i class="fas fa-cog"></i> Settings</a></li>
+        </ul>
+        
+        <div style="margin-top: auto;">
+            <form id="logout-form" action="{% url 'logout' %}" method="post" style="display: none;">
+                {% csrf_token %}
+            </form>
+            <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" 
+               style="color: #ef4444; text-decoration: none; display: flex; gap: 10px; align-items: center; padding: 12px 15px; cursor: pointer; font-weight: 500;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        
+        <!-- Header with CLEAR CHAT Button -->
+        <div class="page-header">
+           <div>
+            <h2 style="display: flex; align-items: center; gap: 12px;">
+                <i class="fas fa-robot" style="color: var(--primary-color);"></i> 
+                Ask AI Tutor
+           </h2>
+           <p>Personalized academic support and doubt solving.</p>
+       </div>
+
+            
+            <!-- ADDED ID and INLINE STYLE for conditional display -->
+            <a href="{% url 'clear_chat' %}" 
+               id="clearChatBtn" 
+               class="clear-btn" 
+               style="{% if not chats %}display: none;{% endif %}"
+               onclick="return confirm('Are you sure you want to clear the chat history?');">
+                <i class="fas fa-trash-alt"></i> Clear Chat
+            </a>
+        </div>
+
+        <!-- Chat Container Card -->
+        <div class="tutor-card">
+            
+            <!-- Chat Window -->
+            <div class="chat-body" id="chatContainer">
+                
+                {% for chat in chats %}
+                    
+                    <!-- USER QUESTION -->
+                    <div class="message-row user-row">
+                        <span class="user-label">You</span>
+                        <div class="user-bubble">
+                            {{ chat.question }}
+                        </div>
+                    </div>
+
+                    <!-- AI ANSWER -->
+                    <div class="message-row ai-row">
+                        <span class="ai-label"><i class="fas fa-robot"></i> AI Tutor</span>
+                        <div class="ai-bubble">
+                            {{ chat.answer|linebreaks }}
+                            <!-- Optional: Show saved processing time if stored in DB -->
+                        </div>
+                    </div>
+
+                {% empty %}
+                    
+                    <div class="empty-state" id="emptyState">
+                        <i class="fas fa-robot" style="font-size: 3rem; color: #d1d5db; margin-bottom: 15px;"></i>
+                        <p>Start a conversation with your AI Tutor...</p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- Input Area -->
+            <div class="chat-footer">
+                <form id="chatForm" method="POST">
+                    {% csrf_token %}
+                    <div class="input-wrapper">
+                        <input type="text" id="questionInput" name="question" placeholder="Ask anything..." autocomplete="off" required>
+                        <button type="submit" class="send-btn" id="sendBtn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- AJAX LOGIC & AUTO SCROLL -->
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const chatForm = document.getElementById('chatForm');
+        const questionInput = document.getElementById('questionInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const emptyState = document.getElementById('emptyState');
+        const clearChatBtn = document.getElementById('clearChatBtn'); // Select the button
+
+        // Initial scroll to bottom
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault(); // Stop page reload
+
+            const questionText = questionInput.value.trim();
+            if (!questionText) return;
+
+            // 1. Show Clear Chat button if it was hidden
+            if (clearChatBtn) {
+                clearChatBtn.style.display = 'flex';
+            }
+
+            // 2. Remove Empty State if exists
+            if (emptyState) emptyState.style.display = 'none';
+
+            // 3. Append User Message to UI
+            appendMessage('user', questionText);
+            questionInput.value = ''; // Clear input
+            sendBtn.disabled = true;  // Disable button while waiting
+
+            // 4. Show "Thinking..." Message
+            const thinkingId = 'thinking-' + Date.now();
+            appendThinkingBubble(thinkingId);
+            scrollToBottom();
+
+            // 5. Start Timer
+            const startTime = performance.now();
+
+            // 6. Send AJAX Request
+            const formData = new FormData();
+            formData.append('question', questionText);
+            formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+
+            // Fetch request (AJAX)
+            fetch(window.location.href, { 
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest' // Helps Django identify AJAX
+                }
+            })
+            .then(response => response.json()) // Assuming backend returns JSON
+            .then(data => {
+                // 7. Stop Timer & Calculate
+                const endTime = performance.now();
+                const timeTaken = ((endTime - startTime) / 1000).toFixed(2); // Convert to seconds
+
+                // 8. Remove Thinking Bubble
+                const thinkingElement = document.getElementById(thinkingId);
+                if (thinkingElement) thinkingElement.remove();
+
+                // 9. Show Real AI Response with Timer
+                if (data.answer) {
+                    appendMessage('ai', data.answer, timeTaken);
+                } else if (data.error) {
+                    appendMessage('ai', "Error: " + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const thinkingElement = document.getElementById(thinkingId);
+                if (thinkingElement) thinkingElement.remove();
+                appendMessage('ai', "Sorry, something went wrong. Please try again.");
+            })
+            .finally(() => {
+                sendBtn.disabled = false;
+                scrollToBottom();
+                questionInput.focus();
+            });
+        });
+
+        // Function to scroll chat to bottom
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Function to create "Thinking..." bubble
+        function appendThinkingBubble(id) {
+            const rowDiv = document.createElement('div');
+            rowDiv.classList.add('message-row', 'ai-row');
+            rowDiv.id = id;
+
+            rowDiv.innerHTML = `
+                <span class="ai-label"><i class="fas fa-robot"></i> AI Tutor</span>
+                <div class="ai-bubble">
+                    <span class="thinking-dots">
+                        <span></span><span></span><span></span>
+                    </span>
+                    <span style="margin-left:8px; font-size:0.9em; color:#6b7280;">Thinking...</span>
+                </div>
+            `;
+            chatContainer.appendChild(rowDiv);
+        }
+
+        // Function to append normal messages (User or AI)
+        function appendMessage(sender, text, timeTaken = null) {
+            const rowDiv = document.createElement('div');
+            
+            if (sender === 'user') {
+                rowDiv.classList.add('message-row', 'user-row');
+                rowDiv.innerHTML = `
+                    <span class="user-label">You</span>
+                    <div class="user-bubble">${escapeHtml(text)}</div>
+                `;
+            } else {
+                rowDiv.classList.add('message-row', 'ai-row');
+                
+                // Format text with line breaks (simple version)
+                const formattedText = text.replace(/\n/g, '<br>');
+                
+                let timerHtml = '';
+                if (timeTaken) {
+                    timerHtml = `<div class="response-time"><i class="fas fa-stopwatch"></i> Response time: ${timeTaken}s</div>`;
+                }
+
+                rowDiv.innerHTML = `
+                    <span class="ai-label"><i class="fas fa-robot"></i> AI Tutor</span>
+                    <div class="ai-bubble">
+                        ${formattedText}
+                        ${timerHtml}
+                    </div>
+                `;
+            }
+            chatContainer.appendChild(rowDiv);
+        }
+
+        // Basic XSS Protection
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+
+</body>
+</html> {% endcomment %}

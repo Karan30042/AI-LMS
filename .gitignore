@@ -1,0 +1,16 @@
+venv/ 
+env/ 
+.venv/ 
+__pycache__/ 
+*.pyc 
+db.sqlite3 
+media/ 
+media/ 
+venv/ 
+env/ 
+.venv/ 
+media/ 
+staticfiles/ 
+__pycache__/ 
+*.pyc 
+db.sqlite3 

@@ -1,0 +1,322 @@
+{% extends 'users/student_base.html' %}
+
+{% block content %}
+<style>
+    /* Sirf Certificate ke styles, koi global variable nahi jo sidebar ko affect kare */
+    
+    .certificate-wrapper {
+        padding: 20px;
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        box-sizing: border-box;
+    }
+
+    /* Top Bar for Action Buttons */
+    .top-action-bar {
+        width: 100%;
+        max-width: 1000px;
+        margin: 0 auto 20px auto; 
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+    }
+
+    .btn-update-name {
+        background: #3b82f6; 
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-update-name:hover { opacity: 0.9; }
+
+    .btn-download {
+        background: #f59e0b; 
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-download:hover { opacity: 0.9; }
+
+    /* Modal Popup Styles */
+    .modal-overlay {
+        display: none; 
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.75);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .modal-box {
+        background: #252627;
+        color: #f3f4f6;
+        padding: 30px;
+        border-radius: 10px;
+        width: 90%;
+        max-width: 400px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        text-align: center;
+    }
+
+    .modal-close {
+        position: absolute;
+        top: 15px; right: 15px;
+        background: none; border: none;
+        color: #9ca3af; font-size: 24px;
+        cursor: pointer; 
+        line-height: 1;
+    }
+    .modal-close:hover { color: white; }
+
+    .modal-box h3 { margin: 0 0 10px 0; font-size: 20px; font-weight: 600; }
+    .modal-box p { font-size: 14px; color: #9ca3af; margin-bottom: 20px; line-height: 1.4; }
+    
+    .modal-form-group { text-align: left; margin-bottom: 20px; }
+    .modal-form-group label { display: block; font-size: 13px; color: #d1d5db; margin-bottom: 8px; }
+    
+    .modal-form-group input {
+        width: 100%; box-sizing: border-box; padding: 10px 12px;
+        border: 1px solid #4b5563; border-radius: 6px; background: #1f2937;
+        color: white; font-size: 15px; outline: none;
+    }
+    .modal-form-group input:focus { border-color: #3b82f6; }
+
+    .btn-update {
+        background: #3b82f6; color: white; padding: 12px 20px;
+        border: none; border-radius: 6px; font-size: 15px;
+        font-weight: 600; cursor: pointer; width: 100%; transition: background 0.2s;
+    }
+    .btn-update:hover { background: #2563eb; }
+
+    /* Responsive Certificate Container */
+    .certificate-container {
+        width: 100%; 
+        max-width: 1000px;
+        margin: 0 auto; 
+        background: white;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+        position: relative; 
+    }
+
+    .certificate-container svg {
+        display: block;
+        width: 100%;
+        height: auto; 
+    }
+
+    /* Print Settings - Browser ke Print dialog ke liye proper scale */
+    @media print {
+        body * { visibility: hidden; } 
+        .certificate-wrapper { padding: 0; margin: 0; }
+        
+        #printable-certificate, #printable-certificate * { visibility: visible; }
+        #printable-certificate { 
+            position: absolute; 
+            left: 0; 
+            top: 0; 
+            width: 297mm; 
+            height: 210mm; 
+            max-width: none;
+            box-shadow: none;
+            margin: 0;
+        }
+        
+        .no-print, .modal-overlay { display: none !important; }
+        @page { size: A4 landscape; margin: 0; }
+    }
+</style>
+
+<div class="certificate-wrapper">
+    
+    <!-- Top Bar with Action Buttons -->
+    <div class="top-action-bar no-print">
+        <button class="btn-update-name" onclick="openModal()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168l10-10zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207 11.207 2.5zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293l6.5-6.5zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325z"/>
+            </svg>
+            Edit Name
+        </button>
+        <button class="btn-download" onclick="printCertificate()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+            </svg>
+            Download Certificate
+        </button>
+    </div>
+
+    <!-- Production Ready SVG Vector Certificate -->
+    <div class="certificate-container" id="printable-certificate">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1123 794">
+            <defs>
+                <linearGradient id="aiGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#2563eb" />
+                    <stop offset="100%" stop-color="#9333ea" />
+                </linearGradient>
+            </defs>
+
+            <!-- Base Background -->
+            <rect width="1123" height="794" fill="#ffffff" />
+
+            <!-- Subtly Technical Background Patterns -->
+            <g stroke="url(#aiGradient)" opacity="0.12" stroke-width="1.5">
+                <path d="M 0 50 L 100 80 L 150 20 L 250 100 L 180 180 L 50 150 Z" fill="none"/>
+                <circle cx="100" cy="80" r="4" fill="#2563eb"/>
+                <circle cx="150" cy="20" r="4" fill="#9333ea"/>
+                <circle cx="250" cy="100" r="4" fill="#2563eb"/>
+                <circle cx="180" cy="180" r="4" fill="#9333ea"/>
+                <circle cx="50" cy="150" r="4" fill="#2563eb"/>
+                <path d="M 100 80 L 180 180" fill="none"/>
+                <path d="M 50 150 L 150 20" fill="none"/>
+
+                <path d="M 1123 744 L 1023 714 L 973 774 L 873 694 L 943 614 L 1073 644 Z" fill="none"/>
+                <circle cx="1023" cy="714" r="4" fill="#2563eb"/>
+                <circle cx="973" cy="774" r="4" fill="#9333ea"/>
+                <circle cx="873" cy="694" r="4" fill="#2563eb"/>
+                <circle cx="943" cy="614" r="4" fill="#9333ea"/>
+                <circle cx="1073" cy="644" r="4" fill="#2563eb"/>
+                <path d="M 1023 714 L 943 614" fill="none"/>
+                <path d="M 1073 644 L 973 774" fill="none"/>
+            </g>
+
+            <!-- Certificate Borders -->
+            <rect x="32" y="32" width="1059" height="730" fill="none" stroke="#f3f4f6" stroke-width="2" />
+            <rect x="40" y="40" width="1043" height="714" fill="none" stroke="url(#aiGradient)" stroke-width="4" />
+            <rect x="48" y="48" width="1027" height="698" fill="none" stroke="#e5e7eb" stroke-width="1" />
+
+            <!-- Platform Logo -->
+            <g transform="translate(561.5, 95) scale(0.12)">
+                <path d="M 0 -150 L 200 -70 L 0 10 L -200 -70 Z" fill="url(#aiGradient)" />
+                <path d="M -120 -38 L -120 40 C -120 100, 120 100, 120 40 L 120 -38 L 0 10 Z" fill="url(#aiGradient)" opacity="0.9" />
+                <path d="M 0 -70 L 160 -6 L 160 80" fill="none" stroke="#f59e0b" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="160" cy="90" r="16" fill="#f59e0b" />
+                <ellipse cx="0" cy="-70" rx="16" ry="10" fill="#ffffff" />
+            </g>
+            <text x="561.5" y="145" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="28" font-weight="900" fill="url(#aiGradient)" text-anchor="middle" letter-spacing="4">AI-LMS</text>
+
+            <text x="561.5" y="240" font-family="'Georgia', 'Times New Roman', serif" font-size="52" font-weight="bold" fill="#111827" text-anchor="middle">Certificate of Completion</text>
+            <text x="561.5" y="310" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="20" font-weight="400" fill="#4b5563" text-anchor="middle">This certificate is proudly presented to</text>
+
+            <!-- Dynamic Placeholder: Student Name -->
+            <text id="svg_student_name" x="561.5" y="390" font-family="'Georgia', 'Times New Roman', serif" font-size="44" font-style="italic" font-weight="bold" fill="url(#aiGradient)" text-anchor="middle"></text>
+            
+            <line x1="311.5" y1="410" x2="811.5" y2="410" stroke="url(#aiGradient)" stroke-width="2" opacity="0.3" />
+
+            <text x="561.5" y="460" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="18" font-weight="400" fill="#4b5563" text-anchor="middle">For successfully completing the course</text>
+
+            <!-- Dynamic Placeholder: Course Name -->
+            <text id="svg_course_name" x="561.5" y="520" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="28" font-weight="700" fill="#111827" text-anchor="middle"></text>
+
+            <text x="561.5" y="565" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="400" fill="#6b7280" text-anchor="middle">on the AI-LMS learning platform.</text>
+
+            <!-- Dynamic Placeholder: Completion Date -->
+            <text id="svg_completion_date" x="250" y="660" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="18" font-weight="600" fill="#111827" text-anchor="middle"></text>
+
+            <!-- Realistic Instructor Signature -->
+            <path d="M 460 625 C 470 595, 480 605, 490 635 S 500 610, 510 625 M 520 620 L 525 650 C 520 670, 505 660, 515 640 C 530 610, 545 615, 555 630 S 565 645, 575 630 S 585 615, 595 630" fill="none" stroke="#1f2937" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            
+            <line x1="450" y1="655" x2="660" y2="655" stroke="#d1d5db" stroke-width="2" />
+            
+            <text x="555" y="675" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="600" fill="#374151" text-anchor="middle">Vedant Joshi</text>
+            <text x="555" y="692" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="400" fill="#6b7280" text-anchor="middle">Founder and CEO, AI-LMS</text>
+
+            <!-- Platform Digital Seal -->
+            <g transform="translate(873, 640)">
+                <circle cx="0" cy="0" r="55" fill="none" stroke="url(#aiGradient)" stroke-width="2" stroke-dasharray="6 4" />
+                <circle cx="0" cy="0" r="48" fill="url(#aiGradient)" />
+                <circle cx="0" cy="0" r="44" fill="none" stroke="#ffffff" stroke-width="1.5" />
+                <circle cx="0" cy="0" r="30" fill="none" stroke="#ffffff" stroke-width="0.5" stroke-dasharray="2 2" />
+                <text x="0" y="-8" font-family="'Segoe UI', Arial, sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="1">AI-LMS</text>
+                <text x="0" y="10" font-family="'Segoe UI', Arial, sans-serif" font-size="8" font-weight="600" fill="#ffffff" text-anchor="middle" letter-spacing="2">OFFICIAL</text>
+                <text x="0" y="24" font-family="'Segoe UI', Arial, sans-serif" font-size="10" font-weight="bold" fill="#ffffff" text-anchor="middle" letter-spacing="1">VERIFIED</text>
+            </g>
+
+            <!-- Dynamic Placeholder: Certificate ID -->
+            <text id="svg_certificate_id" x="60" y="735" font-family="'Courier New', Courier, monospace" font-size="12" font-weight="400" fill="#9ca3af" text-anchor="start"></text>
+        </svg>
+    </div>
+</div>
+
+<!-- Modal Popup for Name Change -->
+<div class="modal-overlay" id="nameModal">
+    <div class="modal-box">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <h3>Edit Student Name</h3>
+        <p>Update your name exactly as you want it on the certificate.</p>
+        
+        <div class="modal-form-group">
+            <label>Full Name</label>
+            <input type="text" id="modalStudentName" placeholder="Enter your full name">
+        </div>
+        
+        <button class="btn-update" onclick="updateName()">Save Name</button>
+    </div>
+</div>
+
+<!-- Script for Logic -->
+<script>
+
+    const defaultName = "{% if request.user.first_name %}{{ request.user.first_name|escapejs }} {{ request.user.last_name|escapejs }}{% else %}{{ request.user.username|escapejs }}{% endif %}";
+    
+    const defaultCourse = "{% if certificate and certificate.course %}{{ certificate.course.title|escapejs }}{% else %}R Programming: Beginner to Advanced{% endif %}";
+    
+    // ✅ FIx 1: Yahan "issued_at" use kiya hai, jo exactly usi din save hota hai jab course pass/complete hota hai
+    const defaultDate = "{% if certificate %}{{ certificate.issued_at|date:'d-m-Y' }}{% else %}{% now 'd-m-Y' %}{% endif %}";
+    
+    // ✅ Fix 2: Aapke Certificate model mein "certificate_id" naam ka field hai, isliye {{ certificate.certificate_id }} use kiya gaya hai.
+    const defaultId = "{% if certificate and certificate.certificate_id %}AILMS-{{ certificate.certificate_id }}{% else %}AILMS-{{ request.user.id }}{% now 'd' %}{% endif %}";
+
+    window.onload = function() {
+        document.getElementById('svg_student_name').textContent = defaultName;
+        document.getElementById('svg_course_name').textContent = defaultCourse;
+        document.getElementById('svg_completion_date').textContent = "Completion Date: " + defaultDate;
+        document.getElementById('svg_certificate_id').textContent = "Certificate ID: " + defaultId;
+    };
+
+    function openModal() {
+        const modal = document.getElementById('nameModal');
+        const nameInput = document.getElementById('modalStudentName');
+        nameInput.value = document.getElementById('svg_student_name').textContent;
+        modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('nameModal').style.display = 'none';
+    }
+
+    function updateName() {
+        const newName = document.getElementById('modalStudentName').value;
+        if(newName.trim() === '') {
+            alert("Name cannot be empty!");
+            return;
+        }
+        document.getElementById('svg_student_name').textContent = newName;
+        closeModal();
+    }
+    
+    function printCertificate() {
+        window.print();
+    }
+</script>
+{% endblock content %}
+
+
+
+

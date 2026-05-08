@@ -1,0 +1,187 @@
+{% extends 'users/student_base.html' %} 
+{% load crispy_forms_tags %}
+
+{% block content %}
+<style>
+    /* Full height wrapper */
+    .full-page-wrapper {
+        min-height: calc(100vh - 56px);
+        background-color: #f9fafb;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .theme-upload-card {
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        background-color: #ffffff;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .theme-card-header {
+        background-color: transparent;
+        border-bottom: 1px solid #f3f4f6;
+        padding: 1.25rem 2rem;
+    }
+
+    .theme-card-header h4 {
+        color: #111827; 
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 1.3rem;
+    }
+
+    .theme-card-body {
+        padding: 1.5rem 2rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .custom-form-wrapper label {
+        display: block;
+        font-weight: 600;
+        color: #374151;
+        margin-top: 1rem;
+        margin-bottom: 0.4rem;
+        font-size: 0.95rem;
+    }
+
+    .custom-form-wrapper input[type="text"],
+    .custom-form-wrapper input[type="email"],
+    .custom-form-wrapper input[type="number"],
+    .custom-form-wrapper input[type="password"],
+    .custom-form-wrapper select {
+        width: 100%;
+        padding: 0.65rem 1rem;
+        font-size: 0.95rem;
+        color: #1f2937;
+        background-color: #f9fafb;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        transition: all 0.2s ease-in-out;
+        box-sizing: border-box;
+    }
+
+    .custom-form-wrapper textarea {
+        width: 100%;
+        padding: 0.65rem 1rem;
+        font-size: 0.95rem;
+        color: #1f2937;
+        background-color: #f9fafb;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        transition: all 0.2s ease-in-out;
+        box-sizing: border-box;
+        height: 110px !important;
+        min-height: 110px !important;
+        max-height: 110px !important;
+        resize: none;
+        overflow-y: auto;
+    }
+
+    .custom-form-wrapper input[type="file"] {
+        width: 100%;
+        padding: 0.5rem;
+        font-size: 0.92rem;
+        color: #4b5563;
+        background-color: #f3f4f6;
+        border: 1px dashed #9ca3af;
+        border-radius: 8px;
+        cursor: pointer;
+        box-sizing: border-box;
+    }
+
+    .custom-form-wrapper input:focus,
+    .custom-form-wrapper textarea:focus,
+    .custom-form-wrapper select:focus {
+        outline: none;
+        border-color: #4f46e5;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+    }
+
+    .custom-form-wrapper .mb-3,
+    .custom-form-wrapper .form-group {
+        margin-bottom: 0.4rem !important;
+    }
+
+    /* Button area - pushed to bottom */
+    .form-footer {
+        margin-top: auto;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .btn-theme-primary {
+        background-color: #4f46e5; 
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 0.7rem 1.8rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        letter-spacing: 0.5px;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .btn-theme-primary:hover {
+        background-color: #4338ca;
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-theme-secondary {
+        background-color: #ffffff;
+        color: #4b5563;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 0.7rem 1.8rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.2s ease-in-out;
+        text-decoration: none;
+    }
+
+    .btn-theme-secondary:hover {
+        background-color: #f3f4f6;
+        color: #111827;
+        border-color: #9ca3af;
+    }
+</style>
+
+<div class="full-page-wrapper">
+    <div class="card theme-upload-card">
+
+        <div class="theme-card-header">
+            <h4>Upload New Course</h4>
+            <span class="text-muted" style="font-size: 0.88rem;">Add details, banner, and syllabus for your new course.</span>
+        </div>
+
+        <div class="card-body theme-card-body">
+            <form method="POST" enctype="multipart/form-data" style="flex:1; display:flex; flex-direction:column;">
+                {% csrf_token %}
+
+                <div class="custom-form-wrapper mb-2">
+                    {{ form|crispy }}
+                </div>
+
+                <div class="form-footer d-flex gap-3">
+                    <button class="btn btn-theme-primary" type="submit">
+                        <i class="fas fa-cloud-upload-alt me-2"></i> Upload Course
+                    </button>
+                    <a href="{% url 'faculty_dashboard' %}" class="btn btn-theme-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock content %}
+

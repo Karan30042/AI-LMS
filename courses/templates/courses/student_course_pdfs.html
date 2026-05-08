@@ -1,0 +1,19 @@
+{% for course in courses %}
+
+<h3>{{ course.title }}</h3>
+
+{% for pdf in course.pdfs.all %}
+
+<a href="{{ pdf.pdf_file.url }}" target="_blank">
+   {{ pdf.title }}
+</a>
+
+<br>
+
+{% empty %}
+
+No PDFs
+
+{% endfor %}
+
+{% endfor %}

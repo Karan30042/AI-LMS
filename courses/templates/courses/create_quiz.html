@@ -1,0 +1,172 @@
+{% extends 'users/faculty_base.html' %}
+{% block content %}
+
+<!-- Flatpickr CSS for beautiful Calendar UI -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<!-- Optional: Material Blue Theme to match your custom purple/blue UI -->
+<link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/material_blue.css">
+
+<style>
+    /* Card Styling */
+    .form-card {
+        border-radius: 12px;
+        border: none;
+        background-color: #ffffff;
+    }
+    .card-header-custom {
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        color: white;
+        padding: 18px 25px;
+        border-top-left-radius: 12px !important;
+        border-top-right-radius: 12px !important;
+        border-bottom: none;
+    }
+
+    /* Auto-styling for Django's {{ form.as_p }} */
+    .custom-form p {
+        margin-bottom: 1.5rem;
+    }
+    .custom-form label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #2d3748;
+        font-size: 0.95rem;
+    }
+    .custom-form input[type="text"],
+    .custom-form input[type="number"],
+    .custom-form input[type="date"],
+    .custom-form input[type="datetime-local"],
+    .custom-form textarea,
+    .custom-form select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+        color: #4a5568;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        transition: all 0.2s ease-in-out;
+    }
+    
+    /* Input Focus Effect (Purple Theme) */
+    .custom-form input:focus,
+    .custom-form textarea:focus,
+    .custom-form select:focus {
+        border-color: #6366f1;
+        background-color: #ffffff;
+        outline: 0;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+
+    /* Help text & Error styling */
+    .custom-form .helptext {
+        font-size: 0.8rem;
+        color: #718096;
+        margin-top: 5px;
+        display: block;
+    }
+    .custom-form .errorlist {
+        color: #e53e3e;
+        list-style: none;
+        padding: 0;
+        margin-top: 5px;
+        font-size: 0.85rem;
+    }
+
+    /* Button Styling */
+    .btn-submit {
+        border-radius: 30px;
+        padding: 10px 30px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        background-color: #4f46e5;
+        border-color: #4f46e5;
+        transition: all 0.3s;
+    }
+    .btn-submit:hover {
+        background-color: #4338ca;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+</style>
+
+<div class="container-fluid mt-4 mb-5">
+    
+    <!-- Page Header & Back Button -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="mb-1 fw-bold" style="color: #2d3748;">
+                Create New Quiz
+            </h2>
+            <p class="text-muted mb-0 small">Add details and settings for your new quiz.</p>
+        </div>
+        <a href="javascript:history.back()" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+
+    <!-- Form Section -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card form-card shadow-sm">
+                
+                <div class="card-header-custom d-flex align-items-center">
+                    <i class="fas fa-plus-circle fa-lg me-2"></i>
+                    <h5 class="mb-0 fw-bold">Quiz Details</h5>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <!-- Django Form -->
+                    <form method="POST" class="custom-form">
+                        {% csrf_token %}
+                        
+                        {{ form.as_p }}
+                        
+                        <hr class="mt-4 mb-4 text-muted opacity-25">
+                        
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary btn-submit text-white shadow-sm">
+                                <i class="fas fa-save me-1"></i> Save & Create Quiz
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Yeh configuration AM/PM aur beautiful format set karti hai
+        const dateTimeConfig = {
+            enableTime: true,
+            noCalendar: false,
+            dateFormat: "Y-m-d H:i:s", // Backend ke liye format
+            altInput: true,            // User ko alag format dikhane ke liye
+            altFormat: "F j, Y - h:i K", // User ko dikhne wala AM/PM format (e.g., February 24, 2026 - 05:26 AM)
+            time_24hr: false,          // AM/PM enable karta hai
+            allowInput: true
+        };
+
+        /* 
+           Django default fields ki IDs 'id_fieldname' hoti hai.
+           Agar aapke models me field ka naam 'start_time' and 'due_time' hai,
+           to IDs 'id_start_time' and 'id_due_time' hongi.
+           Agar naam kuch aur hai (like start_date), to yahan update kar lein.
+        */
+        flatpickr("#id_start_time", dateTimeConfig);
+        flatpickr("#id_due_time", dateTimeConfig);
+    });
+</script>
+
+{% endblock %}
+
+
+
+
+
+

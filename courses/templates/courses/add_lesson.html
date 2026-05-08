@@ -1,0 +1,36 @@
+<!-- Location: courses/templates/courses/add_lesson.html -->
+{% extends 'users/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h3>Add New Lesson to: {{ module.title }}</h3>
+    
+    <!-- enctype="multipart/form-data" zaroori hai video upload ke liye -->
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label>Lesson Title</label>
+            {{ form.title }}
+        </div>
+
+        <div class="mb-3">
+            <label>Upload Video</label>
+            {{ form.video_file }}
+        </div>
+
+        <div class="mb-3">
+            <label>Upload PDF/Resource</label>
+            {{ form.resource_file }}
+        </div>
+
+        <div class="mb-3">
+            <label>Description</label>
+            {{ form.content }}
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Lesson</button>
+        <a href="{% url 'course_builder' module.course.id %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

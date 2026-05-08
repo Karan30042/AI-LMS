@@ -1,0 +1,1037 @@
+{% extends 'users/student_base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+/* ... (Baki purani CSS waise hi rahegi) ... */
+* { box-sizing: border-box; }
+
+.lms-wrap {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    min-height: calc(100vh - 60px);
+    background: #f4f6fa;
+    align-items: start;
+}
+
+.lms-main {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.player-shell {
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+}
+
+.player-ratio {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+}
+
+#mainVideo {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #000;
+    display: block;
+    cursor: pointer;
+}
+
+.no-video-box {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.35);
+    gap: 10px;
+}
+.no-video-box i    { font-size: 3rem; }
+.no-video-box span { font-size: 0.9rem; font-weight: 500; }
+
+.rip {
+    position: absolute;
+    top: 45%;
+    transform: translateY(-50%);
+    width: 76px; height: 76px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.18);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: #fff; font-size: 0.7rem; font-weight: 700;
+    pointer-events: none; opacity: 0; z-index: 20; gap: 2px;
+}
+.rip i { font-size: 1rem; }
+#ripL { left: 40px; }
+#ripR { right: 40px; }
+.rip.show { animation: ripPop 0.6s ease forwards; }
+@keyframes ripPop {
+    0%   { opacity:1; transform:translateY(-50%) scale(0.7); }
+    35%  { opacity:1; transform:translateY(-50%) scale(1.1); }
+    100% { opacity:0; transform:translateY(-50%) scale(1.3); }
+}
+
+/* ── AUTO NEXT OVERLAY ── */
+.autonext-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.82);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 30;
+    gap: 14px;
+}
+.autonext-overlay.show { display: flex; }
+.autonext-title {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+.autonext-name {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 0 30px;
+    line-height: 1.4;
+}
+.autonext-ring {
+    position: relative;
+    width: 64px; height: 64px;
+}
+.autonext-ring svg {
+    transform: rotate(-90deg);
+}
+.autonext-ring circle {
+    fill: none;
+    stroke-width: 4;
+}
+.ring-bg   { stroke: rgba(255,255,255,0.15); }
+.ring-fill { stroke: #4f46e5; stroke-dasharray: 176; stroke-dashoffset: 176; transition: stroke-dashoffset 1s linear; }
+.autonext-count {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+.autonext-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+}
+.an-btn {
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+.an-btn:hover { opacity: 0.85; }
+.an-play { background: #4f46e5; color: #fff; }
+.an-cancel { background: rgba(255,255,255,0.15); color: #fff; }
+
+.ctrl-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.88) 100%);
+    padding: 28px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: opacity 0.25s;
+    z-index: 10;
+}
+.player-shell:not(:hover) .ctrl-bar { opacity: 0; }
+.player-shell:hover       .ctrl-bar { opacity: 1; }
+
+.prog-row { display: flex; align-items: center; gap: 8px; }
+.prog-wrap {
+    flex: 1;
+    position: relative;
+    height: 4px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: height 0.15s;
+}
+.prog-wrap:hover { height: 6px; }
+.prog-done {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    background: #4f46e5;
+    border-radius: 4px;
+    pointer-events: none;
+    width: 0%;
+}
+.prog-input {
+    position: absolute;
+    inset: -8px 0;
+    width: 100%;
+    height: calc(100% + 16px);
+    opacity: 0;
+    cursor: pointer;
+    margin: 0;
+}
+.time-lbl { color: rgba(255,255,255,0.8); font-size: 0.72rem; font-weight: 500; white-space: nowrap; }
+
+.btn-row { display: flex; align-items: center; gap: 4px; }
+.cb {
+    background: none; border: none;
+    color: #fff; cursor: pointer;
+    padding: 5px 7px; border-radius: 6px;
+    font-size: 1rem; line-height: 1;
+    display: flex; align-items: center; gap: 4px;
+    transition: background 0.15s;
+    font-weight: 600;
+}
+.cb:hover { background: rgba(255,255,255,0.15); }
+
+.cb-skip {
+    font-size: 0.72rem;
+    background: rgba(79,70,229,0.35);
+    border: 1px solid rgba(79,70,229,0.5);
+    border-radius: 20px;
+    padding: 4px 10px;
+    gap: 4px;
+}
+.cb-skip:hover { background: rgba(79,70,229,0.6); }
+
+.vol-wrap { display: flex; align-items: center; gap: 5px; }
+.vol-range {
+    -webkit-appearance: none;
+    width: 60px; height: 3px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 3px; outline: none; cursor: pointer;
+}
+.vol-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px; height: 12px;
+    border-radius: 50%; background: #fff; cursor: pointer;
+}
+
+.csel {
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff; font-size: 0.72rem; font-weight: 700;
+    border-radius: 6px; padding: 3px 6px;
+    cursor: pointer; outline: none;
+}
+.csel option { background: #111; color: #fff; }
+.gap-auto { flex: 1; }
+
+/* ══ INFO CARD ══ */
+.info-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+.lesson-h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 12px;
+    line-height: 1.4;
+}
+.meta-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap; gap: 15px;
+    padding-bottom: 14px; margin-bottom: 14px;
+    border-bottom: 1px solid #f3f4f6;
+}
+.cbadge { display: flex; align-items: center; gap: 9px; }
+.cavatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg,#4f46e5,#818cf8);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.95rem; flex-shrink: 0;
+}
+.cname { font-weight: 600; font-size: 0.88rem; color: #374151; }
+
+.btn-res {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #eef2ff; border: 1.5px solid #c7d2fe; color: #4f46e5;
+    padding: 6px 14px; border-radius: 50px;
+    font-size: 0.82rem; font-weight: 600; text-decoration: none;
+    transition: background 0.2s;
+}
+.btn-res:hover { background: #e0e7ff; color: #4f46e5; }
+
+/* ══ PROGRESS STEPS ══ */
+.progress-steps-row { margin-bottom: 14px; }
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+.progress-step {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 5px;
+    padding: 12px 8px; border-radius: 10px;
+    border: 1.5px solid #c7d2fe;
+    background: #eef2ff;
+    text-decoration: none;
+    transition: background 0.15s, transform 0.15s;
+    color: inherit;
+}
+.progress-step:hover { transform: translateY(-2px); color: inherit; text-decoration: none; }
+.progress-step.step-locked {
+    background: #f9fafb; border-color: #e5e7eb;
+    cursor: default; pointer-events: none;
+}
+.progress-step.step-success { background: #f0fdf4; border-color: #6ee7b7; }
+.progress-step.step-warning { background: #fffbeb; border-color: #fcd34d; }
+.step-icon {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.step-icon-locked { background: #f3f4f6; border: 1.5px solid #e5e7eb; }
+.step-label { font-size: 11.5px; font-weight: 600; text-align: center; line-height: 1.3; }
+.step-label-locked { color: #9ca3af; }
+.step-hint { font-size: 10px; color: #9ca3af; text-align: center; line-height: 1.2; }
+
+.progress-bar-row { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+.progress-bar-track {
+    flex: 1; height: 3px; border-radius: 2px;
+    background: #e5e7eb; position: relative;
+}
+.progress-bar-fill {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    border-radius: 2px; background: #4f46e5;
+}
+.progress-bar-text { font-size: 11px; color: #9ca3af; white-space: nowrap; }
+
+.desc-lbl {
+    font-size: 0.68rem; font-weight: 700;
+    letter-spacing: 0.07em; text-transform: uppercase;
+    color: #4f46e5; margin-bottom: 7px; display: block;
+}
+#lessonDescription {
+    font-size: 0.9rem; color: #374151;
+    line-height: 1.75; white-space: pre-wrap;
+    margin: 0; display: block;
+}
+
+/* ══ SIDEBAR ══ */
+.lms-sidebar {
+    background: #fff;
+    border-left: 1px solid #e5e7eb;
+    display: flex; flex-direction: column;
+    height: calc(100vh - 60px);
+    position: sticky; top: 60px;
+    overflow: hidden;
+}
+.sb-head { padding: 14px 16px; border-bottom: 1px solid #e5e7eb; flex-shrink: 0; }
+.sb-head h5 { font-size: 0.92rem; font-weight: 700; color: #111827; margin: 0 0 2px; }
+.sb-head small { color: #9ca3af; font-size: 0.73rem; }
+.sb-scroll { overflow-y: auto; flex: 1; }
+
+.accordion-item { border: none !important; }
+.accordion-button {
+    background: #f9fafb !important;
+    color: #374151 !important;
+    font-size: 0.83rem; font-weight: 600;
+    padding: 10px 14px;
+    box-shadow: none !important;
+    border-bottom: 1px solid #f0f0f0;
+}
+.accordion-button:not(.collapsed) { background: #eef2ff !important; color: #4f46e5 !important; }
+.accordion-button::after { filter: opacity(0.5); }
+.accordion-button:not(.collapsed)::after { filter: none; }
+
+.les-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; cursor: pointer;
+    border-bottom: 1px solid #f3f4f6;
+    transition: background 0.15s; position: relative;
+    text-decoration: none; color: inherit;
+}
+.les-item:hover { background: #f5f3ff; color: inherit; }
+.les-item.active { background: #eef2ff; }
+
+/* ✅ NEW: Completed state color change */
+.les-item.is-completed .les-num {
+    background: #22c55e !important;
+    border-color: #22c55e !important;
+    color: #fff !important;
+}
+
+.les-bar {
+    position: absolute; left:0; top:0; bottom:0;
+    width: 3px; background: #4f46e5; opacity: 0;
+    border-radius: 0 2px 2px 0;
+}
+.les-item.active .les-bar { opacity: 1; }
+.les-num {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #f3f4f6; border: 1.5px solid #e5e7eb;
+    color: #9ca3af; font-size: 0.7rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: all 0.2s;
+}
+.les-item.active .les-num { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.les-meta { flex: 1; min-width: 0; }
+.les-name {
+    font-size: 0.82rem; color: #374151; line-height: 1.35;
+    overflow: hidden; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.les-item.active .les-name { color: #4f46e5; font-weight: 600; }
+.les-type { font-size: 0.67rem; color: #9ca3af; margin-top: 2px; }
+.les-item.active .les-type { color: #818cf8; }
+.les-chev { font-size: 0.65rem; color: #d1d5db; flex-shrink: 0; }
+
+/* ══ RECOMMENDED ══ */
+.rec-wrap { padding: 4px 16px 40px; background: #f4f6fa; }
+.rec-h { font-size: 0.98rem; font-weight: 700; color: #111827; margin-bottom: 12px; }
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.rec-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+    overflow: hidden; text-decoration: none; display: block;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.rec-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(79,70,229,0.1); }
+.rec-card img { width:100%; height:130px; object-fit:cover; display:block; }
+.rec-body { padding: 11px 13px; }
+.rec-title {
+    font-size: 0.84rem; font-weight: 700; color: #111827; margin-bottom: 3px;
+    overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.rec-cat { font-size: 0.73rem; color: #9ca3af; margin-bottom: 9px; }
+.rec-btn {
+    display: block; text-align: center; background: #4f46e5; color: #fff;
+    border-radius: 50px; padding: 6px 12px; font-size: 0.8rem; font-weight: 700; text-decoration: none;
+}
+.rec-btn:hover { background: #4338ca; color: #fff; }
+
+@media (max-width: 900px) {
+    .lms-wrap { grid-template-columns: 1fr; }
+    .lms-sidebar { height: auto; max-height: 380px; position: static; border-left: none; border-top: 1px solid #e5e7eb; }
+    .steps-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+
+<div class="lms-wrap">
+    <div class="lms-main">
+
+        <!-- PLAYER -->
+        <div class="player-shell" id="pShell">
+            <div class="player-ratio">
+
+                {% with active_lesson=lesson|default:course.modules.first.lessons.first %}
+
+                <video id="mainVideo" preload="metadata"
+                    data-lesson-id="{{ active_lesson.id }}"
+                    {% if not active_lesson.video_file %}style="display:none;"{% endif %}>
+                    {% if active_lesson.video_1080 %}
+                    <source src="{% url 'stream_video' active_lesson.video_1080.name %}" type="video/mp4" data-quality="1080">
+                    {% endif %}
+                    {% if active_lesson.video_720 %}
+                    <source src="{% url 'stream_video' active_lesson.video_720.name %}" type="video/mp4" data-quality="720">
+                    {% endif %}
+                    {% if active_lesson.video_360 %}
+                    <source src="{% url 'stream_video' active_lesson.video_360.name %}" type="video/mp4" data-quality="360">
+                    {% endif %}
+                    {% if active_lesson.video_file %}
+                    <source src="{% url 'stream_video' active_lesson.video_file.name %}" type="video/mp4" data-quality="auto">
+                    {% endif %}
+                </video>
+
+                <div class="no-video-box" id="noVidBox"
+                    {% if active_lesson.video_file %}style="display:none;"{% endif %}>
+                    <i class="fas fa-book-open"></i>
+                    <span>Reading Material — No Video</span>
+                </div>
+
+                {% endwith %}
+
+                <div class="rip" id="ripL"><i class="fas fa-backward"></i><span>-10s</span></div>
+                <div class="rip" id="ripR"><i class="fas fa-forward"></i><span>+10s</span></div>
+
+                <!-- AUTO NEXT OVERLAY -->
+                <div class="autonext-overlay" id="autoNextOverlay">
+                    <span class="autonext-title">Up Next</span>
+                    <span class="autonext-name" id="autoNextName"></span>
+                    <div class="autonext-ring">
+                        <svg width="64" height="64" viewBox="0 0 64 64">
+                            <circle class="ring-bg" cx="32" cy="32" r="28"/>
+                            <circle class="ring-fill" id="ringFill" cx="32" cy="32" r="28"/>
+                        </svg>
+                        <span class="autonext-count" id="autoNextCount">5</span>
+                    </div>
+                    <div class="autonext-btns">
+                        <button class="an-btn an-play" id="anPlay">Play Now</button>
+                        <button class="an-btn an-cancel" id="anCancel">Cancel</button>
+                    </div>
+                </div>
+
+                <div class="ctrl-bar" id="ctrlBar">
+                    <div class="prog-row">
+                        <div class="prog-wrap" id="progWrap">
+                            <div class="prog-done" id="progDone"></div>
+                            <input class="prog-input" type="range" id="progIn" min="0" max="1000" value="0">
+                        </div>
+                        <span class="time-lbl" id="timeLbl">0:00 / 0:00</span>
+                    </div>
+                    <div class="btn-row">
+                        <button class="cb" id="playBtn"><i class="fas fa-play" id="playIco"></i></button>
+                        <button class="cb cb-skip" id="rwBtn"><i class="fas fa-rotate-left"></i> 10s</button>
+                        <button class="cb cb-skip" id="ffBtn">10s <i class="fas fa-rotate-right"></i></button>
+                        <div class="vol-wrap">
+                            <button class="cb" id="muteBtn"><i class="fas fa-volume-high" id="volIco"></i></button>
+                            <input class="vol-range" type="range" id="volIn" min="0" max="1" step="0.05" value="1">
+                        </div>
+                        <div class="gap-auto"></div>
+                        <select class="csel" id="speedSel">
+                            <option value="0.5">0.5×</option>
+                            <option value="0.75">0.75×</option>
+                            <option value="1" selected>1×</option>
+                            <option value="1.25">1.25×</option>
+                            <option value="1.5">1.5×</option>
+                            <option value="2">2×</option>
+                        </select>
+                        <select class="csel" id="qualSel">
+                            <option value="auto">Auto</option>
+                            <option value="1080">1080p</option>
+                            <option value="720">720p</option>
+                            <option value="360">360p</option>
+                        </select>
+                        <button class="cb" id="fsBtn"><i class="fas fa-expand" id="fsIco"></i></button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- INFO CARD -->
+        <div class="info-card">
+            {% with active_lesson=lesson|default:course.modules.first.lessons.first %}
+
+            <h1 class="lesson-h1" id="lessonTitle">{{ active_lesson.title }}</h1>
+
+            <div class="meta-row">
+                <div class="cbadge">
+                    <div class="cavatar">{{ course.title|make_list|first|upper }}</div>
+                    <span class="cname">{{ course.title }}</span>
+                </div>
+                {% if active_lesson.resource_file %}
+                <a href="{{ active_lesson.resource_file.url }}" id="resourceBtn" class="btn-res" download>
+                    <i class="fas fa-download"></i> Resources
+                </a>
+                {% else %}
+                <a href="#" id="resourceBtn" class="btn-res" style="display:none;">
+                    <i class="fas fa-download"></i> Resources
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- PROGRESS STEPS -->
+            <div class="progress-steps-row">
+                <span class="desc-lbl" style="margin-bottom:10px;">Your Progress</span>
+                <div class="steps-grid">
+
+                    <!-- Assignment -->
+                    {% if assignment_unlocked %}
+                    <a href="{% url 'course_assignments' course.id %}" class="progress-step">
+                        <div class="step-icon" style="background:#4f46e5;">
+                            <i class="fas fa-file-signature" style="color:#fff;font-size:13px;"></i>
+                        </div>
+                        <span class="step-label" style="color:#4f46e5;">Assignment</span>
+                    </a>
+                    {% else %}
+                    <div class="progress-step step-locked">
+                        <div class="step-icon step-icon-locked">
+                            <i class="fas fa-lock" style="color:#9ca3af;font-size:12px;"></i>
+                        </div>
+                        <span class="step-label step-label-locked">Assignment 🔒</span>
+                        <span class="step-hint">Complete 80% videos</span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Quiz -->
+                    {% if quiz_unlocked %}
+                    <a href="{% url 'course_quizzes' course.id %}" class="progress-step">
+                        <div class="step-icon" style="background:#4f46e5;">
+                            <i class="fas fa-clipboard-list" style="color:#fff;font-size:13px;"></i>
+                        </div>
+                        <span class="step-label" style="color:#4f46e5;">Start Quiz</span>
+                    </a>
+                    {% else %}
+                    <div class="progress-step step-locked">
+                        <div class="step-icon step-icon-locked">
+                            <i class="fas fa-lock" style="color:#9ca3af;font-size:12px;"></i>
+                        </div>
+                        <span class="step-label step-label-locked">Quiz 🔒</span>
+                        <span class="step-hint">Complete Assignment First</span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Certificate -->
+                    {% if quiz_passed %}
+                    <a href="{% url 'download_certificate' course.id %}" class="progress-step step-warning">
+                        <div class="step-icon" style="background:#f59e0b;">
+                            <i class="fas fa-certificate" style="color:#fff;font-size:13px;"></i>
+                        </div>
+                        <span class="step-label" style="color:#b45309;">Certificate</span>
+                    </a>
+                    {% else %}
+                    <button class="locked-btn progress-step step-locked" style="width: 100%; outline: none;">
+                        <div class="step-icon step-icon-locked">
+                            <i class="fas fa-lock" style="color:#9ca3af;font-size:12px;"></i>
+                        </div>
+                        <span class="step-label step-label-locked">Certificate Locked</span>
+                    </button>
+                    {% endif %}
+
+                </div>
+
+                <div class="progress-bar-row">
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" style="width:
+                            {% if quiz_completed and assignment_completed and lesson_completed %}100%
+                            {% elif assignment_completed %}66%
+                            {% elif lesson_completed %}33%
+                            {% else %}0%{% endif %};"></div>
+                    </div>
+                    <span class="progress-bar-text">
+                        {% if quiz_completed and assignment_completed and lesson_completed %}3
+                        {% elif assignment_completed %}2
+                        {% elif lesson_completed %}1
+                        {% else %}0{% endif %} of 3 steps
+                    </span>
+                </div>
+            </div>
+
+            <span class="desc-lbl">Description</span>
+            <span id="lessonDescription">{{ active_lesson.description|default:"No description available for this lesson." }}</span>
+
+            {% endwith %}
+        </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="lms-sidebar">
+        <div class="sb-head">
+            <h5>Course Playlist</h5>
+            <small>{{ course.modules.count }} Module{{ course.modules.count|pluralize }}</small>
+        </div>
+        <div class="sb-scroll">
+            <div class="accordion accordion-flush" id="accMain">
+                {% for module in course.modules.all %}
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}"
+                                type="button" data-bs-toggle="collapse"
+                                data-bs-target="#m{{ module.id }}">
+                            {{ module.title }}
+                        </button>
+                    </h2>
+                    <div id="m{{ module.id }}"
+                         class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
+                         data-bs-parent="#accMain">
+                        <div class="accordion-body p-0">
+                            {% for loop_lesson in module.lessons.all %}
+                            <a href="{% url 'lesson_detail' loop_lesson.id %}"
+                               class="les-item {% if lesson and lesson.id == loop_lesson.id %}active{% elif not lesson and forloop.parentloop.first and forloop.first %}active{% endif %} {% if loop_lesson.id in completed_lesson_ids %}is-completed{% endif %}"
+                               data-lesson-id="{{ loop_lesson.id }}"
+                               data-title="{{ loop_lesson.title|escapejs }}"
+                               data-video="{% if loop_lesson.video_file %}{% url 'stream_video' loop_lesson.video_file.name %}{% endif %}"
+                               data-desc="{{ loop_lesson.description|default:'No description available.'|escapejs }}"
+                               data-resource="{% if loop_lesson.resource_file %}{{ loop_lesson.resource_file.url }}{% endif %}"
+                               onclick="goLesson(event, this)">
+                                <div class="les-bar"></div>
+                                <div class="les-num">
+                                    {% if loop_lesson.id in completed_lesson_ids %}
+                                        <i class="fas fa-check"></i>
+                                    {% else %}
+                                        {{ forloop.counter }}
+                                    {% endif %}
+                                </div>
+                                <div class="les-meta">
+                                    <div class="les-name">
+                                        {{ loop_lesson.title }}
+                                        <!-- ✅ Logic: Jaha lessons list ho rahi hai waha ye checkmark display hoga -->
+                                        {% if loop_lesson.id in completed_lesson_ids %}
+                                            <span style="color:green; font-weight: bold; margin-left: 5px;"></span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="les-type">
+                                        {% if loop_lesson.video_file %}
+                                        <i class="fas fa-play-circle"></i> Video
+                                        {% else %}
+                                        <i class="fas fa-file-alt"></i> Reading
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right les-chev"></i>
+                            </a>
+                            {% empty %}
+                            <div style="padding:12px;text-align:center;font-size:0.8rem;color:#9ca3af;">No lessons.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- RECOMMENDED -->
+<div class="rec-wrap">
+    <h3 class="rec-h">Recommended Courses</h3>
+    <div class="rec-grid">
+        {% for rc in recommended_courses %}
+        <a href="{% url 'course_detail' rc.id %}" class="rec-card">
+            <img src="{{ rc.thumbnail.url }}" alt="{{ rc.title }}">
+            <div class="rec-body">
+                <div class="rec-title">{{ rc.title }}</div>
+                <div class="rec-cat">{{ rc.category }}</div>
+                <span class="rec-btn">View Course</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// CSRF
+// ══════════════════════════════════════════════════
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        document.cookie.split(';').forEach(function(c) {
+            c = c.trim();
+            if (c.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(c.substring(name.length + 1));
+            }
+        });
+    }
+    return cookieValue;
+}
+const csrftoken = getCookie('csrftoken');
+
+// ══════════════════════════════════════════════════
+// BUILD FLAT PLAYLIST FROM SIDEBAR
+// ══════════════════════════════════════════════════
+var allLessonEls = Array.from(document.querySelectorAll('.les-item[data-lesson-id]'));
+
+// ══════════════════════════════════════════════════
+// PLAYER SETUP
+// ══════════════════════════════════════════════════
+(function () {
+    var V           = document.getElementById('mainVideo');
+    var playBtn     = document.getElementById('playBtn');
+    var playIco     = document.getElementById('playIco');
+    var progIn      = document.getElementById('progIn');
+    var progDone    = document.getElementById('progDone');
+    var timeLbl     = document.getElementById('timeLbl');
+    var muteBtn     = document.getElementById('muteBtn');
+    var volIco      = document.getElementById('volIco');
+    var volIn       = document.getElementById('volIn');
+    var speedSel    = document.getElementById('speedSel');
+    var qualSel     = document.getElementById('qualSel');
+    var fsBtn       = document.getElementById('fsBtn');
+    var fsIco       = document.getElementById('fsIco');
+    var pShell      = document.getElementById('pShell');
+    var ripL        = document.getElementById('ripL');
+    var ripR        = document.getElementById('ripR');
+    var noVidBox    = document.getElementById('noVidBox');
+    var overlay     = document.getElementById('autoNextOverlay');
+    var anName      = document.getElementById('autoNextName');
+    var anCount     = document.getElementById('autoNextCount');
+    var anPlay      = document.getElementById('anPlay');
+    var anCancel    = document.getElementById('anCancel');
+    var ringFill    = document.getElementById('ringFill');
+
+    var resumeSeconds = Number("{{ progress_seconds|default:0 }}");
+
+    var autoNextTimer   = null;
+    var autoNextSeconds = 5;
+
+    function fmt(s) {
+        if (!s || isNaN(s)) return '0:00';
+        var m = Math.floor(s / 60), sec = Math.floor(s % 60);
+        return m + ':' + (sec < 10 ? '0' : '') + sec;
+    }
+    function ripAnim(side) {
+        var el = side === 'L' ? ripL : ripR;
+        el.classList.remove('show');
+        void el.offsetWidth;
+        el.classList.add('show');
+        setTimeout(function () { el.classList.remove('show'); }, 700);
+    }
+
+    V.addEventListener('loadedmetadata', function () {
+        if (resumeSeconds && resumeSeconds < V.duration) {
+            V.currentTime = resumeSeconds;
+        }
+        timeLbl.textContent = fmt(V.currentTime) + ' / ' + fmt(V.duration);
+    });
+
+    function togglePlay() {
+        if (!V.src && !V.currentSrc) return;
+        V.paused ? V.play() : V.pause();
+    }
+    playBtn.addEventListener('click', togglePlay);
+    V.addEventListener('click', togglePlay);
+    V.addEventListener('play',  function () { playIco.className = 'fas fa-pause'; });
+    V.addEventListener('pause', function () { playIco.className = 'fas fa-play'; });
+
+    /* ── Progress saving logic ── */
+    setInterval(function () {
+        var lessonId = V.getAttribute('data-lesson-id');
+        if (!lessonId || V.paused || !V.currentTime) return;
+        fetch('/courses/save-progress/' + lessonId + '/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: 'seconds=' + Math.floor(V.currentTime)
+        });
+    }, 5000);
+
+    V.addEventListener('ended', function () {
+        var lessonId = V.getAttribute('data-lesson-id');
+
+        if (lessonId) {
+            fetch('/courses/complete-lesson/' + lessonId + '/', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrftoken }
+            }).then(() => {
+                var currentEl = allLessonEls.find(el => el.getAttribute('data-lesson-id') === lessonId);
+                if (currentEl) {
+                    currentEl.classList.add('is-completed');
+                    var numBox = currentEl.querySelector('.les-num');
+                    if (numBox) numBox.innerHTML = '<i class="fas fa-check"></i>';
+                    
+                    // Update checkmark in title list too
+                    var nameBox = currentEl.querySelector('.les-name');
+                    if (nameBox && !nameBox.querySelector('span')) {
+                         nameBox.innerHTML += '<span style="color:green; font-weight: bold; margin-left: 5px;">✔</span>';
+                    }
+                }
+            });
+        }
+
+        var currentEl = allLessonEls.find(function(el) {
+            return el.getAttribute('data-lesson-id') === lessonId;
+        });
+        var currentIndex = allLessonEls.indexOf(currentEl);
+        var nextEl = allLessonEls[currentIndex + 1] || null;
+
+        if (!nextEl) return;
+
+        var nextTitle = nextEl.getAttribute('data-title') || 'Next Lesson';
+        anName.textContent = nextTitle;
+        overlay.classList.add('show');
+
+        var count = autoNextSeconds;
+        anCount.textContent = count;
+        ringFill.style.strokeDashoffset = '176';
+
+        autoNextTimer = setInterval(function () {
+            count--;
+            anCount.textContent = count;
+            var offset = 176 - ((autoNextSeconds - count) / autoNextSeconds) * 176;
+            ringFill.style.strokeDashoffset = offset;
+
+            if (count <= 0) {
+                clearInterval(autoNextTimer);
+                playNextLesson(nextEl);
+            }
+        }, 1000);
+
+        anPlay.onclick = function () {
+            clearInterval(autoNextTimer);
+            overlay.classList.remove('show');
+            playNextLesson(nextEl);
+        };
+
+        anCancel.onclick = function () {
+            clearInterval(autoNextTimer);
+            overlay.classList.remove('show');
+        };
+    });
+
+    function playNextLesson(el) {
+        overlay.classList.remove('show');
+        goLesson(null, el);
+    }
+
+    V.addEventListener('timeupdate', function () {
+        if (!V.duration) return;
+        var p = V.currentTime / V.duration;
+        progDone.style.width = (p * 100) + '%';
+        progIn.value = Math.round(p * 1000);
+        timeLbl.textContent = fmt(V.currentTime) + ' / ' + fmt(V.duration);
+    });
+    progIn.addEventListener('input', function () {
+        if (V.duration) V.currentTime = (progIn.value / 1000) * V.duration;
+    });
+
+    function seek(sec) {
+        if (!V.currentSrc && !V.src) return;
+        V.currentTime = Math.max(0, Math.min(V.duration || 0, V.currentTime + sec));
+        ripAnim(sec < 0 ? 'L' : 'R');
+    }
+    document.getElementById('rwBtn').addEventListener('click', function (e) { e.stopPropagation(); seek(-10); });
+    document.getElementById('ffBtn').addEventListener('click', function (e) { e.stopPropagation(); seek(10); });
+
+    pShell.addEventListener('dblclick', function (e) {
+        if (e.target.closest('.ctrl-bar')) return;
+        seek(e.clientX - pShell.getBoundingClientRect().left < pShell.offsetWidth / 2 ? -10 : 10);
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.key === 'ArrowLeft')  { seek(-10); e.preventDefault(); }
+        if (e.key === 'ArrowRight') { seek(10);  e.preventDefault(); }
+        if (e.key === ' ')          { togglePlay(); e.preventDefault(); }
+    });
+
+    muteBtn.addEventListener('click', function () { V.muted = !V.muted; updVol(); });
+    volIn.addEventListener('input', function () {
+        V.volume = parseFloat(volIn.value);
+        V.muted = V.volume === 0;
+        updVol();
+    });
+    function updVol() {
+        volIco.className = (V.muted || V.volume === 0) ? 'fas fa-volume-xmark'
+                         : V.volume < 0.5              ? 'fas fa-volume-low'
+                         :                               'fas fa-volume-high';
+    }
+
+    speedSel.addEventListener('change', function () {
+        V.playbackRate = parseFloat(speedSel.value);
+    });
+
+    qualSel.addEventListener('change', function () {
+        var q = this.value;
+        var currentTime = V.currentTime;
+        var sources = document.querySelectorAll('#mainVideo source');
+        for (var i = 0; i < sources.length; i++) {
+            if (sources[i].dataset.quality == q) {
+                V.pause();
+                V.src = sources[i].src;
+                V.load();
+                V.addEventListener('loadedmetadata', function () {
+                    V.currentTime = currentTime;
+                    V.play();
+                }, { once: true });
+                break;
+            }
+        }
+    });
+
+    fsBtn.addEventListener('click', function () {
+        document.fullscreenElement ? document.exitFullscreen() : pShell.requestFullscreen();
+    });
+    document.addEventListener('fullscreenchange', function () {
+        fsIco.className = document.fullscreenElement ? 'fas fa-compress' : 'fas fa-expand';
+    });
+
+})();
+
+function goLesson(event, el) {
+    if (event) event.preventDefault();
+
+    var V        = document.getElementById('mainVideo');
+    var noVidBox = document.getElementById('noVidBox');
+    var qualSel  = document.getElementById('qualSel');
+
+    var lessonId  = el.getAttribute('data-lesson-id');
+    var title     = el.getAttribute('data-title');
+    var videoUrl  = el.getAttribute('data-video');
+    var desc      = el.getAttribute('data-desc');
+    var resUrl    = el.getAttribute('data-resource');
+
+    V.setAttribute('data-lesson-id', lessonId);
+    document.getElementById('lessonTitle').textContent = title;
+    var d = document.getElementById('lessonDescription');
+    d.textContent = desc || 'No description available.';
+
+    var rb = document.getElementById('resourceBtn');
+    if (resUrl && resUrl !== 'None' && resUrl.trim()) {
+        rb.href = resUrl;
+        rb.style.display = 'inline-flex';
+    } else {
+        rb.style.display = 'none';
+    }
+
+    fetch('/courses/get-progress/' + lessonId + '/', {
+        headers: { 'X-CSRFToken': csrftoken }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        var savedSeconds = data.seconds || 0;
+
+        if (videoUrl && videoUrl !== 'None' && videoUrl.trim()) {
+            noVidBox.style.display = 'none';
+            V.style.display = 'block';
+            document.getElementById('ctrlBar').style.display = 'flex';
+            qualSel.innerHTML = '<option value="auto">Auto</option>';
+
+            V.pause();
+            V.src = videoUrl;
+            V.load();
+
+            V.addEventListener('loadedmetadata', function () {
+                if (savedSeconds && savedSeconds < V.duration) {
+                    V.currentTime = savedSeconds;
+                }
+                V.play();
+            }, { once: true });
+
+        } else {
+            V.pause(); V.src = '';
+            V.style.display = 'none';
+            document.getElementById('ctrlBar').style.display = 'none';
+            noVidBox.style.display = 'flex';
+        }
+    })
+    .catch(function() {
+        if (videoUrl && videoUrl !== 'None' && videoUrl.trim()) {
+            noVidBox.style.display = 'none';
+            V.style.display = 'block';
+            document.getElementById('ctrlBar').style.display = 'flex';
+            V.pause();
+            V.src = videoUrl;
+            V.load();
+            V.play();
+        }
+    });
+
+    allLessonEls.forEach(function (i) { i.classList.remove('active'); });
+    el.classList.add('active');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    window.history.pushState({}, '', el.href);
+}
+</script>
+
+{% endblock %}
+

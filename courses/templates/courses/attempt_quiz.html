@@ -1,0 +1,121 @@
+{% extends 'users/student_base.html' %}
+{% block content %}
+
+<style>
+    /* CSS SAME HAIN JO IMAGE 2 WALA PERFECT DESIGN DETA HAI */
+    .quiz-container { max-width: 900px; margin: 0 auto; padding: 0 20px 40px 20px; }
+    .sticky-timer-bar { position: sticky; top: 15px; z-index: 1000; background: #ffffff; border: 2px solid #c7d2fe; border-radius: 12px; padding: 12px 25px; box-shadow: 0 10px 25px rgba(79, 70, 229, 0.15); display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+    .timer-text { font-size: 1.1rem; font-weight: 700; color: #334155; }
+    .timer-display { font-size: 1.6rem; font-weight: 800; color: #4f46e5; background: #eef2ff; padding: 6px 20px; border-radius: 8px; border: 1px solid #a5b4fc; }
+    .quiz-header-card { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: white; border-radius: 16px; padding: 30px; margin-bottom: 30px; }
+    .quiz-title { font-weight: 800; font-size: 2rem; margin-bottom: 12px; }
+    .question-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 30px; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03); }
+    .question-text { font-size: 1.15rem; font-weight: 600; color: #1e293b; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px dashed #e2e8f0; }
+    .question-number { color: white; background-color: #4f46e5; padding: 4px 10px; border-radius: 8px; font-weight: 700; margin-right: 10px; }
+    
+    .options-grid { display: flex; flex-direction: column; gap: 12px; }
+    .option-label { display: flex; align-items: center; padding: 14px 20px; border: 2px solid #e2e8f0; border-radius: 10px; cursor: pointer; background: #f8fafc; font-size: 1.05rem; font-weight: 500; color: #334155; margin: 0; transition: all 0.2s; }
+    .option-label input[type="radio"] { width: 18px; height: 18px; margin-right: 15px; accent-color: #4f46e5; cursor: pointer; }
+    
+    /* 🔥 Highlight effect */
+    .option-label:has(input[type="radio"]:checked) { border-color: #4f46e5; background: #eef2ff; color: #4f46e5; font-weight: 700; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.1); }
+    
+    .submit-area { margin-top: 40px; display: flex; justify-content: flex-end; padding-top: 25px; border-top: 2px dashed #cbd5e1; }
+    .btn-submit-quiz { background-color: #4f46e5; color: white; font-size: 1.1rem; font-weight: 700; padding: 14px 35px; border-radius: 50px; border: none; }
+</style>
+
+<div class="container-fluid mb-5 page-wrapper">
+    <div class="quiz-container">
+        
+        <div class="sticky-timer-bar">
+            <div class="timer-text"><i class="fas fa-hourglass-half text-primary me-2"></i> Time Remaining:</div>
+            <div class="timer-display" id="timerDisplay">--:--</div>
+        </div>
+
+        <div class="quiz-header-card">
+            <h1 class="quiz-title">{{ quiz.title }}</h1>
+            <div class="d-flex gap-3 text-white-50">
+                <span><i class="fas fa-book-open"></i> {{ quiz.course.title }}</span>
+                <span><i class="fas fa-clock"></i> Total Time: {{ quiz.time_limit }} Mins</span>
+            </div>
+        </div>
+
+        <form method="POST" id="quizForm">
+            {% csrf_token %}
+
+            <!-- Yaha aapka main logic add kiya gaya hai (quiz.questions.all) -->
+            {% for question in quiz.questions.all %}
+                <div class="question-card">
+                     
+                    <div class="question-text">
+                        <span class="question-number">Q{{ forloop.counter }}</span> 
+                        {{ question.question_text }}
+                    </div>
+
+                    <div class="options-grid">
+                        
+                        <!-- Yaha options loop ho rahe hain -->
+                        {% for choice in question.choices.all %}
+                            <label class="option-label">
+                                <input type="radio" name="{{ question.id }}" value="{{ choice.id }}" required>
+                                {{ choice.text }}
+                            </label>
+                        {% endfor %}
+
+                    </div>
+                </div>
+            {% endfor %}
+
+            <!-- Agar questions hain tabhi submit button dikhayega -->
+            {% if quiz.questions.all %}
+            <div class="submit-area">
+                <button type="submit" class="btn-submit-quiz">Submit Quiz <i class="fas fa-paper-plane ms-2"></i></button>
+            </div>
+            {% endif %}
+        </form>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const timeLimitMinutes = parseInt("{{ quiz.time_limit }}"); 
+    const quizId = "{{ quiz.id }}";
+    const storageKey = `quiz_${quizId}_endTime`; 
+
+    let endTime = sessionStorage.getItem(storageKey);
+    if (!endTime) {
+        endTime = new Date().getTime() + timeLimitMinutes * 60 * 1000;
+        sessionStorage.setItem(storageKey, endTime);
+    }
+
+    const timerElement = document.getElementById('timerDisplay');
+    const quizForm = document.getElementById('quizForm');
+
+    const timerInterval = setInterval(function() {
+        const now = new Date().getTime();
+        const distance = endTime - now;
+
+        if (distance <= 0) {
+            clearInterval(timerInterval);
+            timerElement.innerHTML = "00:00";
+            sessionStorage.removeItem(storageKey); 
+            alert("⏰ Time is up! Your quiz is being submitted automatically.");
+            quizForm.submit();
+            return;
+        }
+
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        timerElement.innerHTML = (minutes < 10 ? "0" + minutes : minutes) + ":" + (seconds < 10 ? "0" + seconds : seconds);
+    }, 1000);
+
+    quizForm.addEventListener('submit', function() {
+        sessionStorage.removeItem(storageKey);
+    });
+});
+</script>
+
+{% endblock %}
+

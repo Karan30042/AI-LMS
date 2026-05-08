@@ -1,0 +1,95 @@
+{% extends "users/admin_base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<!-- 'container-fluid' use kiya taaki ye pura width le le (Sidebar se end tak) -->
+<div class="container-fluid px-4 mt-4">
+    
+    <!-- Page Header (Title aur Back Button) -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-0">Coding Platforms</h2>
+            <p class="text-muted small mb-0">Manage external coding platforms for students</p>
+        </div>
+        <a href="{% url 'coding_platform_list' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to List
+        </a>
+    </div>
+
+    <!-- Full Width Card Start -->
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-plus-circle me-2"></i>Add New Platform
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="row">
+                    <!-- Platform Name (Left Side) -->
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label fw-bold text-secondary">Platform Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="fas fa-laptop-code text-muted"></i>
+                            </span>
+                            <input type="text" name="name" class="form-control" placeholder="Ex: LeetCode, HackerRank" required>
+                        </div>
+                        <small class="text-muted">Enter the official name of the coding site.</small>
+                    </div>
+
+                    <!-- Platform URL (Right Side) -->
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label fw-bold text-secondary">Platform URL</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="fas fa-link text-muted"></i>
+                            </span>
+                            <input type="url" name="url" class="form-control" placeholder="https://www.example.com" required>
+                        </div>
+                        <small class="text-muted">Copy and paste the full homepage URL.</small>
+                    </div>
+                </div>
+
+                <hr class="my-4 text-muted" style="opacity: 0.2;">
+
+                <!-- Submit Button Section -->
+                <div class="d-flex justify-content-end">
+                    <button type="reset" class="btn btn-light me-2 border">Reset</button>
+                    <button type="submit" class="btn btn-primary px-4 fw-bold">
+                        <i class="fas fa-save me-2"></i>Save Platform
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+    <!-- Card End -->
+
+</div>
+
+<style>
+    /* Inputs ko thoda modern look dene ke liye */
+    .form-control, .input-group-text {
+        border-color: #dee2e6;
+        padding: 0.7rem 1rem;
+    }
+    
+    .form-control:focus {
+        border-color: #4e73df;
+        box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+    }
+
+    /* Card header styling */
+    .card-header {
+        background-color: #fff;
+        border-bottom: 1px solid #e3e6f0;
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'users/faculty_base.html' %}
+{% load static %}
+
+{% block title %}Edit Assignment{% endblock %}
+
+{% block content %}
+<style>
+    /* Styling reused from your Manage Assignments page for consistency */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-top: 10px;
+    }
+
+    .page-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    /* Form Container (Card Style) */
+    .form-container {
+        background: var(--white);
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        padding: 30px;
+        max-width: 800px; /* Limits width for better readability */
+    }
+
+    /* Form Elements */
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #e2e8f0; /* Light gray border */
+        border-radius: 8px;
+        font-size: 1rem;
+        color: var(--text-dark);
+        background-color: #f8fafc;
+        transition: all 0.2s;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--brand-color);
+        background-color: #fff;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); /* Subtle glow */
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    /* Buttons */
+    .btn-submit {
+        background-color: var(--brand-color); /* Blue */
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background 0.2s;
+    }
+
+    .btn-submit:hover {
+        opacity: 0.9;
+    }
+
+    .btn-cancel {
+        background-color: white;
+        color: var(--text-gray);
+        padding: 12px 25px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        margin-left: 10px;
+        display: inline-block;
+    }
+
+    .btn-cancel:hover {
+        background-color: #f1f5f9;
+        color: var(--text-dark);
+    }
+</style>
+
+<!-- Header Section -->
+<div class="page-header">
+    <h2 class="page-title">Edit Assignment</h2>
+</div>
+
+<!-- Form Section -->
+<div class="form-container">
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Title Input -->
+        <div class="form-group">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" value="{{ assignment.title }}" placeholder="Enter assignment title" required>
+        </div>
+
+        <!-- Description Input -->
+        <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="5" placeholder="Enter assignment details...">{{ assignment.description }}</textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="margin-top: 30px;">
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-save"></i> Update Assignment
+            </button>
+            
+            <!-- Cancel Button to go back to list -->
+            <a href="{% url 'faculty_assignments' %}" class="btn-cancel">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}
+

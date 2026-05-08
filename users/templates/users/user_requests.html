@@ -1,0 +1,214 @@
+{% extends "users/admin_base.html" %}
+{% block content %}
+
+<div class="container-fluid mt-2">
+    <h2 class="mb-4" style="font-weight: 500; color: #333;">Pending User Requests</h2>
+
+    <!-- Table ko shadow aur white background dene ke liye card me wrap kiya gaya hai -->
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 bg-white">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 60px;" class="ps-3">No</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in page_obj %}
+                    <!-- align-middle se text aur buttons ek line me vertically center rahenge -->
+                    <tr class="align-middle">
+                        <td class="ps-3">{{ page_obj.start_index|add:forloop.counter0 }}</td>
+                        <td>{{ r.user.username }}</td>
+                        <td>{{ r.user.email }}</td>
+                        <td>
+                            <a href="{% url 'approve_user' r.id 'student' %}" 
+                               class="btn btn-success btn-sm me-1 shadow-sm">
+                                Approve as Student
+                            </a>
+                            <a href="{% url 'approve_user' r.id 'faculty' %}" 
+                               class="btn btn-primary btn-sm me-1 shadow-sm">
+                                Approve as Faculty
+                            </a>
+                            <!-- Naya Red Button (Reject/Delete ke liye) -->
+                            <a href="{% url 'delete_pending_user' r.id %}" 
+                               class="btn btn-danger btn-sm shadow-sm">
+                                Reject
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            No pending requests found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination Setup -->
+    <div class="mt-3 text-muted d-flex align-items-center">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} 
+        
+        <div class="ms-2">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="text-decoration-none me-2">Previous</a>
+            {% endif %}
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="text-decoration-none">Next</a>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% comment %} {% extends "users/admin_base.html" %}
+{% block content %}
+
+<div class="container-fluid mt-2">
+    <h2 class="mb-4" style="font-weight: 500; color: #333;">Pending User Requests</h2>
+
+    <!-- Table ko shadow aur white background dene ke liye card me wrap kiya gaya hai -->
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 bg-white">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 60px;" class="ps-3">No</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in page_obj %}
+                    <!-- align-middle se text aur buttons ek line me vertically center rahenge -->
+                    <tr class="align-middle">
+                        <td class="ps-3">{{ page_obj.start_index|add:forloop.counter0 }}</td>
+                        <td>{{ r.user.username }}</td>
+                        <td>{{ r.user.email }}</td>
+                        <td>
+                            <a href="{% url 'approve_user' r.id 'student' %}" 
+                               class="btn btn-success btn-sm me-1 shadow-sm">
+                                Approve as Student
+                            </a>
+                            <a href="{% url 'approve_user' r.id 'faculty' %}" 
+                               class="btn btn-primary btn-sm shadow-sm">
+                                Approve as Faculty
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            No pending requests found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination Setup (Bilkul aapki screenshot ki tarah) -->
+    <div class="mt-3 text-muted d-flex align-items-center">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} 
+        
+        <div class="ms-2">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="text-decoration-none me-2">Previous</a>
+            {% endif %}
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="text-decoration-none">Next</a>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+{% extends "users/admin_base.html" %}
+{% block content %}
+
+<div class="container-fluid mt-2">
+    <h2 class="mb-4" style="font-weight: 500; color: #333;">Pending User Requests</h2>
+
+    <!-- Table ko shadow aur white background dene ke liye card me wrap kiya gaya hai -->
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 bg-white">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 60px;" class="ps-3">No</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in page_obj %}
+                    <!-- align-middle se text aur buttons ek line me vertically center rahenge -->
+                    <tr class="align-middle">
+                        <td class="ps-3">{{ page_obj.start_index|add:forloop.counter0 }}</td>
+                        <td>{{ r.user.username }}</td>
+                        <td>{{ r.user.email }}</td>
+                        <td>
+                            <a href="{% url 'approve_user' r.id 'student' %}" 
+                               class="btn btn-success btn-sm me-1 shadow-sm">
+                                Approve as Student
+                            </a>
+                            <a href="{% url 'approve_user' r.id 'faculty' %}" 
+                               class="btn btn-primary btn-sm shadow-sm">
+                                Approve as Faculty
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            No pending requests found
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination Setup (Bilkul aapki screenshot ki tarah) -->
+    <div class="mt-3 text-muted d-flex align-items-center">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} 
+        
+        <div class="ms-2">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="text-decoration-none me-2">Previous</a>
+            {% endif %}
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="text-decoration-none">Next</a>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %} {% endcomment %}
+
+
+
+
+
+
+
+
+

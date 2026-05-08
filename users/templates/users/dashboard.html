@@ -1,0 +1,898 @@
+{% extends 'users/student_base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+    <!-- HEADER (Top Bar) -->
+    <div class="header">
+        <h2>Dashboard</h2>
+        <div class="header-profile" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+            <span style="font-weight: 600; color: #333;">
+                {% if request.user.first_name %}{{ request.user.first_name }}{% else %}{{ request.user.last_name }}{% endif %}
+            </span>
+            {% if request.user.profile.profile_pic and request.user.profile.profile_pic.name != 'default.jpg' %}
+                <img src="{{ request.user.profile.profile_pic.url }}" alt="User" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+            {% else %}
+                <div class="initials-avatar header-avatar-circle" style="width: 40px; height: 40px; font-size: 14px;">
+                    {{ request.user.profile.get_initials }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- BANNER CARD -->
+    <div class="banner-card">
+        <div class="banner-left">
+            <div style="margin-right: 20px;">
+                {% if request.user.profile.profile_pic and request.user.profile.profile_pic.name != 'default.jpg' %}
+                    <img src="{{ request.user.profile.profile_pic.url }}" alt="Profile" style="width: 80px; height: 80px; border-radius: 15px; object-fit: cover; border: 2px solid rgba(255,255,255,0.5);">
+                {% else %}
+                    <div class="initials-avatar" style="width: 80px; height: 80px; font-size: 32px;">
+                        {{ request.user.profile.get_initials }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="banner-info">
+                <h1>{% if request.user.first_name %}{{ request.user.first_name }} {{ request.user.last_name }}{% else %}{{ request.user.username }}{% endif %}</h1>
+                <p><i class="fas fa-graduation-cap"></i> {{ request.user.profile.role|title }} • {{ request.user.profile.semester }}</p>
+                <div class="banner-badges">
+                    <span style="background: #fbbf24; color: #92400e;">{{ request.user.profile.skill_level|upper|default:"BEGINNER" }}</span>
+                    {% comment %} <span><i class="fas fa-check-circle"></i> AI VERIFIED PROFILE</span> {% endcomment %}
+                </div>
+            </div>
+        </div>
+        <a href="{% url 'edit_profile' %}" class="edit-profile-btn">Edit Profile</a>
+    </div>
+
+    <!-- MY COURSES SECTION -->
+    <div class="section-title">
+        <h3>My Courses</h3>
+        <a href="{% url 'all_courses' %}" style="text-decoration: none; color: var(--primary-color); font-size: 0.9rem;">View All</a>
+    </div>
+    <div class="courses-grid-container">
+        {% for enrollment in enrollments %}
+            
+            <div class="course-card">
+
+                <!-- ✅ UPDATED IMAGE BLOCK START -->
+                <div style="height:140px; overflow:hidden; border-radius:12px;">
+                    {% if enrollment.course.thumbnail %}
+                        <img src="{{ enrollment.course.thumbnail.url }}" style="width:100%;height:100%;object-fit:cover;">
+                    {% elif enrollment.course.course_image %}
+                        <img src="{{ enrollment.course.course_image.url }}" style="width:100%;height:100%;object-fit:cover;">
+                    {% else %}
+                        <img src="https://via.placeholder.com/400x200?text={{ enrollment.course.title|urlencode }}"
+                             style="width:100%;height:100%;object-fit:cover;">
+                    {% endif %}
+                </div>
+                <!-- ✅ UPDATED IMAGE BLOCK END -->
+         
+                <div class="card-top">
+                    <span class="status-badge">Active</span>
+                </div> 
+            
+                <h4 class="course-title">{{ enrollment.course.title }}</h4>
+            
+                <p class="instructor-name">
+                    Instructor: {{ enrollment.course.instructor.username }}
+                </p>
+            
+               <div class="progress-wrapper">
+                    <div class="progress-text">
+                        <span>Progress</span>
+                        <span>{{ enrollment.progress }}%</span>
+                    </div>
+            
+                    <div class="progress-bg">
+                        <div class="progress-fill" 
+                             style="width: {{ enrollment.progress }}%;">
+                        </div>
+                    </div>
+                </div> 
+            
+                <a href="{% url 'course_detail' enrollment.course.id %}" 
+                   class="btn-continue">
+                   Continue Learning
+                </a>
+            
+            </div>
+
+        {% empty %}
+            <div class="empty-state"><p>No enrolled courses found.</p></div>
+        {% endfor %}
+    </div>
+
+    <!-- 6️⃣ Student Dashboard Result (Added Part) -->
+    {% if submission.result == "pass" %}
+
+    <div class="status-pill pill-submitted">
+    PASS - {{ submission.marks_obtained }}/{{ assignment.total_marks }}
+    </div>
+
+    {% elif submission.result == "fail" %}
+
+    <div class="status-pill pill-overdue">
+    FAILED - Retry Assignment
+    </div>
+
+    {% endif %}
+
+{% endblock %}
+
+
+{% comment %} {% extends 'users/student_base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+    <!-- HEADER (Top Bar) -->
+    <div class="header">
+        <h2>Dashboard</h2>
+        <div class="header-profile" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+            <span style="font-weight: 600; color: #333;">
+                {% if request.user.first_name %}{{ request.user.first_name }}{% else %}{{ request.user.last_name }}{% endif %}
+            </span>
+            {% if request.user.profile.profile_pic and request.user.profile.profile_pic.name != 'default.jpg' %}
+                <img src="{{ request.user.profile.profile_pic.url }}" alt="User" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+            {% else %}
+                <div class="initials-avatar header-avatar-circle" style="width: 40px; height: 40px; font-size: 14px;">
+                    {{ request.user.profile.get_initials }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- BANNER CARD -->
+    <div class="banner-card">
+        <div class="banner-left">
+            <div style="margin-right: 20px;">
+                {% if request.user.profile.profile_pic and request.user.profile.profile_pic.name != 'default.jpg' %}
+                    <img src="{{ request.user.profile.profile_pic.url }}" alt="Profile" style="width: 80px; height: 80px; border-radius: 15px; object-fit: cover; border: 2px solid rgba(255,255,255,0.5);">
+                {% else %}
+                    <div class="initials-avatar" style="width: 80px; height: 80px; font-size: 32px;">
+                        {{ request.user.profile.get_initials }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="banner-info">
+                <h1>{% if request.user.first_name %}{{ request.user.first_name }} {{ request.user.last_name }}{% else %}{{ request.user.username }}{% endif %}</h1>
+                <p><i class="fas fa-graduation-cap"></i> {{ request.user.profile.role|title }} • {{ request.user.profile.semester }}</p>
+                <div class="banner-badges">
+                    <span style="background: #fbbf24; color: #92400e;">{{ request.user.profile.skill_level|upper|default:"BEGINNER" }}</span>
+                    {% comment %} <span><i class="fas fa-check-circle"></i> AI VERIFIED PROFILE</span> {% endcomment %}
+                {% comment %} </div>
+            </div>
+        </div>
+        <a href="{% url 'edit_profile' %}" class="edit-profile-btn">Edit Profile</a>
+    </div>
+
+    <!-- MY COURSES SECTION -->
+    <div class="section-title">
+        <h3>My Courses</h3>
+        <a href="{% url 'all_courses' %}" style="text-decoration: none; color: var(--primary-color); font-size: 0.9rem;">View All</a>
+    </div>
+    <div class="courses-grid-container">
+        {% for enrollment in enrollments %}
+            
+            <div class="course-card">
+
+                <!-- ✅ UPDATED IMAGE BLOCK START -->
+                <div style="height:140px; overflow:hidden; border-radius:12px;">
+                    {% if enrollment.course.thumbnail %}
+                        <img src="{{ enrollment.course.thumbnail.url }}" style="width:100%;height:100%;object-fit:cover;">
+                    {% elif enrollment.course.course_image %}
+                        <img src="{{ enrollment.course.course_image.url }}" style="width:100%;height:100%;object-fit:cover;"> {% endcomment %}
+                    {% comment %} {% else %}
+                        <img src="https://via.placeholder.com/400x200?text={{ enrollment.course.title|urlencode }}"
+                             style="width:100%;height:100%;object-fit:cover;">
+                    {% endif %}
+                </div>
+                <!-- ✅ UPDATED IMAGE BLOCK END -->
+         
+                <div class="card-top">
+                    <span class="status-badge">Active</span>
+                </div> 
+            
+                <h4 class="course-title">{{ enrollment.course.title }}</h4>
+            
+                <p class="instructor-name">
+                    Instructor: {{ enrollment.course.instructor.username }}
+                </p>
+            
+               <div class="progress-wrapper">
+                    <div class="progress-text">
+                        <span>Progress</span>
+                        <span>{{ enrollment.progress }}%</span>
+                    </div>
+            
+                    <div class="progress-bg">
+                        <div class="progress-fill" 
+                             style="width: {{ enrollment.progress }}%;">
+                        </div>
+                    </div>
+                </div> 
+            
+                <a href="{% url 'course_detail' enrollment.course.id %}" 
+                   class="btn-continue">
+                   Continue Learning
+                </a>
+            
+            </div>
+
+        {% empty %}
+            <div class="empty-state"><p>No enrolled courses found.</p></div>
+        {% endfor %}
+    </div>
+
+{% endblock %} {% endcomment %}
+
+
+
+
+
+{% comment %} {% extends 'users/student_base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    /* Assignments & Quizzes ke liye CSS */
+    .assignment-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .assignment-item {
+        background: white;
+        padding: 20px 25px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 10px 20px rgba(112, 144, 176, 0.08);
+        border: 1px solid rgba(67, 24, 255, 0.05);
+        transition: transform 0.2s;
+    }
+
+    .assignment-item:hover {
+        transform: translateY(-2px);
+    }
+
+    /* ✅ Underline fix */
+    .asgn-info a {
+        text-decoration: none !important; 
+        color: inherit !important;
+    }
+
+    .asgn-info h4 {
+        margin: 0;
+        color: #1B2559;
+        font-weight: 800;
+        font-size: 1.1rem;
+        transition: color 0.2s;
+    }
+
+    .asgn-info p {
+        margin: 4px 0 0;
+        color: #A3AED0;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .asgn-meta {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .due-date {
+        color: #707EAE;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    /* Status Badges */
+    .status-pill {
+        padding: 8px 16px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.3s ease;
+    }
+
+    .pill-submitted {
+        background: #E6F9F0;
+        color: #05CD99;
+    }
+    
+    /* Clickable Submitted Badge Hover Effect */
+    .result-link {
+        text-decoration: none;
+    }
+    .result-link:hover .pill-submitted {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(5, 205, 153, 0.25);
+        background: #05CD99;
+        color: white;
+    }
+
+    .pill-overdue {
+        background: #FFF5F5;
+        color: #EE5D50;
+    }
+
+    /* 🔥 Quiz Button & Score Styling */
+    .btn-attempt-quiz {
+        background: #4318FF;
+        color: white !important;
+        padding: 10px 20px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 13px;
+        transition: 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-attempt-quiz:hover {
+        background: #3113ba;
+        box-shadow: 0 8px 15px rgba(67, 24, 255, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .score-text {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #1B2559;
+        margin-top: 6px;
+        text-align: right;
+        display: block;
+    }
+
+    @media (max-width: 768px) {
+        .assignment-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        .asgn-meta {
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+</style>
+
+    <!-- HEADER (Top Bar) -->
+    <div class="header">
+        <h2>Dashboard</h2>
+        <div class="header-profile" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+            <span style="font-weight: 600; color: #333;">
+                {% if request.user.first_name %}{{ request.user.first_name }}{% else %}{{ request.user.last_name }}{% endif %}
+            </span>
+            {% if request.user.profile.profile_pic and request.user.profile.profile_pic.name != 'default.jpg' %}
+                <img src="{{ request.user.profile.profile_pic.url }}" alt="User" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+            {% else %}
+                <div class="initials-avatar header-avatar-circle" style="width: 40px; height: 40px; font-size: 14px;">
+                    {{ request.user.profile.get_initials }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- BANNER CARD -->
+    <div class="banner-card">
+        <div class="banner-left">
+            <div style="margin-right: 20px;">
+                {% if request.user.profile.profile_pic and request.user.profile.profile_pic.name != 'default.jpg' %}
+                    <img src="{{ request.user.profile.profile_pic.url }}" alt="Profile" style="width: 80px; height: 80px; border-radius: 15px; object-fit: cover; border: 2px solid rgba(255,255,255,0.5);">
+                {% else %}
+                    <div class="initials-avatar" style="width: 80px; height: 80px; font-size: 32px;">
+                        {{ request.user.profile.get_initials }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="banner-info">
+                <h1>{% if request.user.first_name %}{{ request.user.first_name }} {{ request.user.last_name }}{% else %}{{ request.user.username }}{% endif %}</h1>
+                <p><i class="fas fa-graduation-cap"></i> {{ request.user.profile.role|title }} • {{ request.user.profile.semester }}</p>
+                <div class="banner-badges">
+                    <span style="background: #fbbf24; color: #92400e;">{{ request.user.profile.skill_level|upper|default:"BEGINNER" }}</span>
+                    <span><i class="fas fa-check-circle"></i> AI VERIFIED PROFILE</span>
+                </div>
+            </div>
+        </div>
+        <a href="{% url 'edit_profile' %}" class="edit-profile-btn">Edit Profile</a>
+    </div>
+
+    <!-- MY COURSES SECTION -->
+    <div class="section-title">
+        <h3>My Courses</h3>
+        <a href="{% url 'all_courses' %}" style="text-decoration: none; color: var(--primary-color); font-size: 0.9rem;">View All</a>
+    </div>
+    <div class="courses-grid-container">
+        {% for enrollment in enrollments %}
+            
+            <div class="course-card">
+
+                <!-- ✅ UPDATED IMAGE BLOCK START -->
+                <div style="height:140px; overflow:hidden; border-radius:12px;">
+                    {% if enrollment.course.thumbnail %}
+                        <img src="{{ enrollment.course.thumbnail.url }}" style="width:100%;height:100%;object-fit:cover;">
+                    {% elif enrollment.course.course_image %}
+                        <img src="{{ enrollment.course.course_image.url }}" style="width:100%;height:100%;object-fit:cover;">
+                    {% else %}
+                        <img src="https://via.placeholder.com/400x200?text={{ enrollment.course.title|urlencode }}"
+                             style="width:100%;height:100%;object-fit:cover;">
+                    {% endif %}
+                </div>
+                <!-- ✅ UPDATED IMAGE BLOCK END -->
+         
+                <div class="card-top">
+                    <span class="status-badge">Active</span>
+                </div> 
+            
+                <h4 class="course-title">{{ enrollment.course.title }}</h4>
+            
+                <p class="instructor-name">
+                    Instructor: {{ enrollment.course.instructor.username }}
+                </p>
+            
+               <div class="progress-wrapper">
+                    <div class="progress-text">
+                        <span>Progress</span>
+                        <span>{{ enrollment.progress }}%</span>
+                    </div>
+            
+                    <div class="progress-bg">
+                        <div class="progress-fill" 
+                             style="width: {{ enrollment.progress }}%;">
+                        </div>
+                    </div>
+                </div> 
+            
+                <a href="{% url 'course_detail' enrollment.course.id %}" 
+                   class="btn-continue">
+                   Continue Learning
+                </a>
+            
+            </div>
+
+        {% empty %}
+            <div class="empty-state"><p>No enrolled courses found.</p></div>
+        {% endfor %}
+    </div>
+
+    <!-- MY ASSIGNMENTS SECTION -->
+    <div style="margin-top: 40px;">
+        <div class="section-title">
+            <h3>My Assignments</h3>
+        </div>
+    
+        <div class="assignment-list">
+            {% for assignment in assignments %}
+                <div class="assignment-item">
+                    
+                    <a href="{% url 'submit_assignment' assignment.id %}" style="text-decoration:none; color:inherit; flex:1;">
+                        <div class="asgn-info">
+                            <h4>{{ assignment.title }}</h4>
+                            <p><i class="fas fa-book-reader mr-1"></i> {{ assignment.course.title }}</p>
+                        </div>
+                    </a>
+
+                    <div class="asgn-meta">
+
+                        <a href="{% url 'submit_assignment' assignment.id %}" class="result-link" style="text-decoration:none;">
+                            {% if assignment.id in submitted_assignments %}
+                                <div class="status-pill pill-submitted">
+                                    <i class="fas fa-check-circle"></i> Submitted
+                                </div>
+                            {% elif assignment.due_date < now %}
+                                <div class="status-pill pill-overdue">
+                                    <i class="fas fa-times-circle"></i> Overdue
+                                </div>
+                            {% else %}
+                                <div class="status-pill" style="background:#fee2e2; color:#991b1b;">
+                                    <i class="fas fa-clock"></i> Pending
+                                </div>
+                            {% endif %}
+                        </a>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state">
+                    <i class="fas fa-file-alt" style="font-size: 2rem; margin-bottom: 10px; color: #d1d5db;"></i>
+                    <p>No assignments available.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 🔥 MY QUIZZES SECTION -->
+    <div style="margin-top: 40px; margin-bottom: 40px;">
+        <div class="section-title">
+            <h3>My Quizzes</h3>
+        </div>
+    
+        <div class="assignment-list">
+            {% for item in quiz_data %}
+                {% with quiz=item.quiz attempt=item.attempt %}
+                <div class="assignment-item">
+                    
+                    <div class="asgn-info" style="flex:1;">
+                        <a href="{% url 'quiz_detail' quiz.id %}" style="text-decoration: none; color: inherit;">
+                            <h4>{{ quiz.title }}</h4>
+                        </a>
+                        <p><i class="fas fa-laptop-code mr-1"></i> Quiz Assessment</p> 
+                    </div>
+
+                    <div class="asgn-meta">
+                        <!-- DUE DATE -->
+                        <span class="due-date">
+                            <i class="far fa-clock mr-1"></i> Due: {{ quiz.due_time|date:"d M Y, h:i A" }}
+                        </span>
+
+                        <!-- LOGIC FOR BUTTON / SCORE -->
+                        <div>
+                            {% if attempt %}
+                                <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                                    
+                                    <!-- Clickable link for Quiz Result -->
+                                    <a href="{% url 'quiz_result' quiz.id %}" class="result-link" title="View Result">
+                                        <div class="status-pill pill-submitted">
+                                            <i class="fas fa-check-circle"></i> Submitted
+                                        </div>
+                                    </a>
+                                    
+                                    <span class="score-text">Score: {{ attempt.score }} / {{ quiz.total_marks }}</span>
+                                </div>
+                            {% else %}
+                                <a href="{% url 'attempt_quiz' quiz.id %}" class="btn-attempt-quiz">
+                                    <i class="fas fa-play-circle"></i> Attempt Quiz
+                                </a>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                </div>
+                {% endwith %}
+            {% empty %}
+                <div class="empty-state">
+                    <i class="fas fa-bolt" style="font-size: 2rem; margin-bottom: 10px; color: #d1d5db;"></i>
+                    <p>No quizzes available.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+{% endblock %} {% endcomment %}
+
+
+
+
+
+
+{% comment %} {% extends 'users/student_base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    /* Assignments & Quizzes ke liye CSS */
+    .assignment-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .assignment-item {
+        background: white;
+        padding: 20px 25px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 10px 20px rgba(112, 144, 176, 0.08);
+        border: 1px solid rgba(67, 24, 255, 0.05);
+        transition: transform 0.2s;
+    }
+
+    .assignment-item:hover {
+        transform: translateY(-2px);
+    }
+
+    /* ✅ Underline fix */
+    .asgn-info a {
+        text-decoration: none !important; 
+        color: inherit !important;
+    }
+
+    .asgn-info h4 {
+        margin: 0;
+        color: #1B2559;
+        font-weight: 800;
+        font-size: 1.1rem;
+        transition: color 0.2s;
+    }
+
+    .asgn-info p {
+        margin: 4px 0 0;
+        color: #A3AED0;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .asgn-meta {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .due-date {
+        color: #707EAE;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    /* Status Badges */
+    .status-pill {
+        padding: 8px 16px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.3s ease;
+    }
+
+    .pill-submitted {
+        background: #E6F9F0;
+        color: #05CD99;
+    }
+    
+    /* Clickable Submitted Badge Hover Effect */
+    .result-link {
+        text-decoration: none;
+    }
+    .result-link:hover .pill-submitted {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(5, 205, 153, 0.25);
+        background: #05CD99;
+        color: white;
+    }
+
+    .pill-overdue {
+        background: #FFF5F5;
+        color: #EE5D50;
+    }
+
+    /* 🔥 Quiz Button & Score Styling */
+    .btn-attempt-quiz {
+        background: #4318FF;
+        color: white !important;
+        padding: 10px 20px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 13px;
+        transition: 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-attempt-quiz:hover {
+        background: #3113ba;
+        box-shadow: 0 8px 15px rgba(67, 24, 255, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .score-text {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #1B2559;
+        margin-top: 6px;
+        text-align: right;
+        display: block;
+    }
+
+    @media (max-width: 768px) {
+        .assignment-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        .asgn-meta {
+            width: 100%;
+            justify-content: space-between;
+        }
+    }
+</style>
+
+    <!-- HEADER (Top Bar) -->
+    <div class="header">
+        <h2>Dashboard</h2>
+        <div class="header-profile" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+            <span style="font-weight: 600; color: #333;">
+                {% if request.user.first_name %}{{ request.user.first_name }}{% else %}{{ request.user.username }}{% endif %}
+            </span>
+            {% if request.user.profile.profile_pic and request.user.profile.profile_pic.name != 'default.jpg' %}
+                <img src="{{ request.user.profile.profile_pic.url }}" alt="User" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+            {% else %}
+                <div class="initials-avatar header-avatar-circle" style="width: 40px; height: 40px; font-size: 14px;">
+                    {{ request.user.profile.get_initials }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- BANNER CARD -->
+    <div class="banner-card">
+        <div class="banner-left">
+            <div style="margin-right: 20px;">
+                {% if request.user.profile.profile_pic and request.user.profile.profile_pic.name != 'default.jpg' %}
+                    <img src="{{ request.user.profile.profile_pic.url }}" alt="Profile" style="width: 80px; height: 80px; border-radius: 15px; object-fit: cover; border: 2px solid rgba(255,255,255,0.5);">
+                {% else %}
+                    <div class="initials-avatar" style="width: 80px; height: 80px; font-size: 32px;">
+                        {{ request.user.profile.get_initials }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="banner-info">
+                <h1>{% if request.user.first_name %}{{ request.user.first_name|upper }}{% else %}{{ request.user.username|upper }}{% endif %}</h1>
+                <p><i class="fas fa-graduation-cap"></i> {{ request.user.profile.role|default:"Student" }} • {{ request.user.profile.specialization|default:"General" }}</p>
+                <div class="banner-badges">
+                    <span style="background: #fbbf24; color: #92400e;">{{ request.user.profile.skill_level|upper|default:"BEGINNER" }}</span>
+                    <span><i class="fas fa-check-circle"></i> AI VERIFIED PROFILE</span>
+                </div>
+            </div>
+        </div>
+        <a href="{% url 'edit_profile' %}" class="edit-profile-btn">Edit Profile</a>
+    </div>
+
+    <!-- MY COURSES SECTION -->
+    <div class="section-title">
+        <h3>My Courses</h3>
+        <a href="{% url 'all_courses' %}" style="text-decoration: none; color: var(--primary-color); font-size: 0.9rem;">View All</a>
+    </div>
+    <div class="courses-grid-container">
+        {% for enrollment in enrollments %}
+            <div class="course-card">
+                <div class="card-top">
+                    <span class="status-badge">Active</span>
+                    <i class="fas fa-ellipsis-h" style="color: #cbd5e1; cursor: pointer;"></i>
+                </div>
+                <h4 class="course-title">{{ enrollment.course.title }}</h4>
+                <p class="instructor-name">Instructor: {{ enrollment.course.instructor.username|default:"N/A" }}</p>
+                <div class="progress-wrapper">
+                    <div class="progress-text"><span>Progress</span><span>{{ enrollment.progress }}%</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: {{ enrollment.progress }}%;"></div></div>
+                </div>
+                <a href="{% url 'course_detail' enrollment.course.id %}" class="btn-continue">Continue Learning</a>
+            </div>
+        {% empty %}
+            <div class="empty-state"><p>No enrolled courses found.</p></div>
+        {% endfor %}
+    </div>
+
+    <!-- MY ASSIGNMENTS SECTION -->
+    <div style="margin-top: 40px;">
+        <div class="section-title">
+            <h3>My Assignments</h3>
+        </div>
+    
+        <div class="assignment-list">
+            {% for assignment in assignments %}
+                <div class="assignment-item">
+                    
+                    <a href="{% url 'submit_assignment' assignment.id %}" style="text-decoration:none; color:inherit; flex:1;">
+                        <div class="asgn-info">
+                            <h4>{{ assignment.title }}</h4>
+                            <p><i class="fas fa-book-reader mr-1"></i> {{ assignment.course.title }}</p>
+                        </div>
+                    </a>
+
+                    <div class="asgn-meta">
+                        <span class="due-date">
+                            <i class="far fa-calendar-alt mr-1"></i> Due: {{ assignment.due_date|date:"d M Y" }}
+                        </span>
+
+                        <!-- ✅ YAHAN CHANGE KIYA HAI: 'class="result-link"' add kiya gaya hai -->
+                        <a href="{% url 'submit_assignment' assignment.id %}" class="result-link" style="text-decoration:none;">
+                            {% if assignment.id in submitted_assignments %}
+                                <div class="status-pill pill-submitted">
+                                    <i class="fas fa-check-circle"></i> Submitted
+                                </div>
+                            {% elif assignment.due_date < now %}
+                                <div class="status-pill pill-overdue">
+                                    <i class="fas fa-times-circle"></i> Overdue
+                                </div>
+                            {% else %}
+                                <div class="status-pill" style="background:#fee2e2; color:#991b1b;">
+                                    <i class="fas fa-clock"></i> Pending
+                                </div>
+                            {% endif %}
+                        </a>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state">
+                    <i class="fas fa-file-alt" style="font-size: 2rem; margin-bottom: 10px; color: #d1d5db;"></i>
+                    <p>No assignments available.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 🔥 MY QUIZZES SECTION -->
+    <div style="margin-top: 40px; margin-bottom: 40px;">
+        <div class="section-title">
+            <h3>My Quizzes</h3>
+        </div>
+    
+        <div class="assignment-list">
+            {% for item in quiz_data %}
+                {% with quiz=item.quiz attempt=item.attempt %}
+                <div class="assignment-item">
+                    
+                    <div class="asgn-info" style="flex:1;">
+                        <a href="{% url 'quiz_detail' quiz.id %}" style="text-decoration: none; color: inherit;">
+                            <h4>{{ quiz.title }}</h4>
+                        </a>
+                        <p><i class="fas fa-laptop-code mr-1"></i> Quiz Assessment</p> 
+                    </div>
+
+                    <div class="asgn-meta">
+                        <!-- DUE DATE -->
+                        <span class="due-date">
+                            <i class="far fa-clock mr-1"></i> Due: {{ quiz.due_time|date:"d M Y, h:i A" }}
+                        </span>
+
+                        <!-- LOGIC FOR BUTTON / SCORE -->
+                        <div>
+                            {% if attempt %}
+                                <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                                    
+                                    <!-- Clickable link for Quiz Result -->
+                                    <a href="{% url 'quiz_result' quiz.id %}" class="result-link" title="View Result">
+                                        <div class="status-pill pill-submitted">
+                                            <i class="fas fa-check-circle"></i> Submitted
+                                        </div>
+                                    </a>
+                                    
+                                    <span class="score-text">Score: {{ attempt.score }} / {{ quiz.total_marks }}</span>
+                                </div>
+                            {% else %}
+                                <a href="{% url 'attempt_quiz' quiz.id %}" class="btn-attempt-quiz">
+                                    <i class="fas fa-play-circle"></i> Attempt Quiz
+                                </a>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                </div>
+                {% endwith %}
+            {% empty %}
+                <div class="empty-state">
+                    <i class="fas fa-bolt" style="font-size: 2rem; margin-bottom: 10px; color: #d1d5db;"></i>
+                    <p>No quizzes available.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+{% endblock %}
+ {% endcomment %}

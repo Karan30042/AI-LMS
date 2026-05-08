@@ -1,0 +1,312 @@
+{% extends 'users/student_base.html' %}
+{% load static %}
+
+{% block title %}Career Hub{% endblock %}
+
+{% block content %}
+
+<!-- NOTE: Bootstrap Link hataya gaya hai taaki Sidebar na toote. 
+     Agar Grid system (col-md-3) kaam na kare, to batana, hum Flexbox use karenge. -->
+
+<style>
+    /* --- PAGE STYLING --- */
+    
+    /* Main content styling fix */
+    .main-content {
+        width: 100%;
+        padding: 30px;
+    }
+
+    /* Header Style */
+    .career-header {
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        color: white;
+        border-radius: 20px;
+        padding: 40px 30px;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+        text-align: center;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .section-heading {
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 25px;
+        font-size: 1.5rem;
+        border-left: 5px solid #6366f1;
+        padding-left: 15px;
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Fixed Ticker Style */
+    .ticker-container {
+        width: 100%;
+        overflow: hidden;
+        background: white;
+        padding: 20px 0;
+        border-radius: 15px;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 40px;
+        white-space: nowrap;
+        position: relative;
+    }
+
+    .ticker-wrapper {
+        display: inline-flex;
+        width: max-content; 
+        align-items: center;
+        animation: scroll 30s linear infinite;
+    }
+
+    .ticker-item {
+        flex-shrink: 0;
+        width: 250px;
+        padding: 15px;
+        margin: 0 15px;
+        background: #f9fafb;
+        color: #1f2937;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1rem;
+        border-bottom: 3px solid #6366f1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .ticker-item i { font-size: 1.4rem; color: #6366f1; }
+
+    @keyframes scroll {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); } 
+    }
+
+    /* Career Boxes Grid System (Custom CSS agar Bootstrap hata diya to) */
+    .custom-row {
+        display: flex;
+        flex-wrap: wrap;
+        margin: -15px;
+    }
+    .custom-col {
+        flex: 0 0 25%;
+        max-width: 25%;
+        padding: 15px;
+        box-sizing: border-box;
+    }
+    .custom-col-4 {
+        flex: 0 0 33.33%;
+        max-width: 33.33%;
+        padding: 15px;
+        box-sizing: border-box;
+    }
+
+    /* Responsive fix for mobile */
+    @media (max-width: 992px) {
+        .custom-col { flex: 0 0 50%; max-width: 50%; }
+        .custom-col-4 { flex: 0 0 50%; max-width: 50%; }
+    }
+    @media (max-width: 768px) {
+        .custom-col, .custom-col-4 { flex: 0 0 100%; max-width: 100%; }
+    }
+
+    /* Career Boxes */
+    .career-box {
+        border: none;
+        border-radius: 15px;
+        background: #fff;
+        height: 100%;
+        padding: 25px;
+        text-align: center;
+        transition: 0.3s;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        border: 1px solid #e5e7eb;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-family: 'Inter', sans-serif;
+    }
+
+    .career-box:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 15px rgba(0,0,0,0.05);
+    }
+
+    .icon-wrapper {
+        height: 60px;
+        width: 60px;
+        background: #e0e7ff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 1.5rem;
+        color: #6366f1;
+    }
+
+    .btn-explore {
+        background: #6366f1;
+        color: white;
+        border-radius: 25px;
+        font-weight: 500;
+        padding: 8px 20px;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: auto;
+        transition: 0.2s;
+        border: none;
+        cursor: pointer;
+    }
+    .btn-explore:hover { background: #4f46e5; color: white; }
+
+    /* Button variants */
+    .btn-outline-primary { border: 1px solid #6366f1; color: #6366f1; background: transparent; padding: 5px 15px; border-radius: 20px; }
+    .btn-outline-info { border: 1px solid #06b6d4; color: #06b6d4; background: transparent; padding: 5px 15px; border-radius: 20px; }
+    .btn-outline-warning { border: 1px solid #f59e0b; color: #f59e0b; background: transparent; padding: 5px 15px; border-radius: 20px; }
+    
+    .btn-outline-primary:hover { background: #6366f1; color: white; }
+    .btn-outline-info:hover { background: #06b6d4; color: white; }
+    .btn-outline-warning:hover { background: #f59e0b; color: white; }
+
+    /* List styling fix */
+    ul.list-unstyled { padding-left: 0; list-style: none; }
+    .list-unstyled li { margin-bottom: 8px; }
+    .w-100 { width: 100%; }
+    .text-muted { color: #6b7280; }
+    .small { font-size: 0.875rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 1rem; }
+    .border-bottom { border-bottom: 1px solid #e5e7eb; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .mt-3 { margin-top: 1rem; }
+    .me-2 { margin-right: 0.5rem; }
+    .fw-bold { font-weight: 700; }
+
+</style>
+
+<!-- MAIN CONTENT -->
+
+<!-- Hero Section -->
+<div class="career-header">
+    <h1 style="font-size: 2.5rem; font-weight: 700;">Placement Career Hub</h1>
+    <p style="opacity: 0.9; font-size: 1.1rem; margin-top: 10px;">
+        Your one-stop destination for interview success and skill building.
+    </p>
+</div>
+
+<!-- Trending Skills (Ticker) -->
+<h3 class="section-heading">Trending Tech Skills</h3>
+<div class="ticker-container">
+    <div class="ticker-wrapper">
+        <div class="ticker-item"><i class="fab fa-java"></i> Java Master</div>
+        <div class="ticker-item"><i class="fab fa-python"></i> Python Expert</div>
+        <div class="ticker-item"><i class="fab fa-js"></i> JavaScript ES6</div>
+        <div class="ticker-item"><i class="fas fa-infinity"></i> DevOps</div>
+        <div class="ticker-item"><i class="fab fa-aws"></i> AWS Cloud</div>
+        <div class="ticker-item"><i class="fas fa-database"></i> SQL & NoSQL</div>
+        <div class="ticker-item"><i class="fab fa-react"></i> React JS</div>
+        <!-- Duplicates for scrolling -->
+        <div class="ticker-item"><i class="fab fa-java"></i> Java Master</div>
+        <div class="ticker-item"><i class="fab fa-python"></i> Python Expert</div>
+        <div class="ticker-item"><i class="fab fa-js"></i> JavaScript ES6</div>
+        <div class="ticker-item"><i class="fas fa-infinity"></i> DevOps</div>
+        <div class="ticker-item"><i class="fab fa-aws"></i> AWS Cloud</div>
+        <div class="ticker-item"><i class="fas fa-database"></i> SQL & NoSQL</div>
+        <div class="ticker-item"><i class="fab fa-react"></i> React JS</div>
+    </div>
+</div>
+
+<!-- Preparation Roadmap -->
+<h3 class="section-heading">Preparation Roadmap</h3>
+
+<!-- Maine "row g-4" ki jagah "custom-row" use kiya hai taaki Bootstrap ki zaroorat na pade -->
+<div class="custom-row" style="margin-bottom: 3rem;">
+    <!-- Box 1 -->
+    <div class="custom-col">
+        <div class="career-box">
+            <div class="icon-wrapper"><i class="fas fa-code"></i></div>
+            <h5>Coding Practice</h5>
+            <p class="text-muted small">Daily consistency in DS & Algo.</p>
+              <a href="{% url 'coding_platforms_page' %}" class="btn-explore mt-2">Practice</a>
+        </div>
+    </div>
+    
+    <!-- Box 2 -->
+    <div class="custom-col">
+        <div class="career-box">
+            <div class="icon-wrapper" style="color: #10b981; background: #d1fae5;">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <h5>Resume Builder</h5>
+            <p class="text-muted small">Optimize for ATS systems.</p>
+            <a href="{% url 'resume_builder_page' %}" class="btn-explore">Optimize</a>
+        </div>
+    </div>
+
+    <!-- Box 3 -->
+    <div class="custom-col">
+        <div class="career-box">
+            <div class="icon-wrapper" style="color: #f59e0b; background: #fef3c7;">
+                <i class="fas fa-database"></i>
+            </div>
+            <h5>Core Subjects</h5>
+            <p class="text-muted small">Revise DBMS, OS, and CN.</p>
+            <a href="{% url 'core_subjects_page' %}" class="btn-explore">Revise</a>
+        </div>
+    </div>
+
+    <!-- Box 4 -->
+    <div class="custom-col">
+        <div class="career-box">
+            <div class="icon-wrapper" style="color: #ef4444; background: #fee2e2;">
+                <i class="fas fa-users"></i>
+            </div>
+            <h5>Smart Career Roadmap</h5>
+            <p class="text-muted small">Improve soft skills practice.</p>
+            <a href="https://roadmap.sh/" class="btn-explore" target="_blank" rel="noopener noreferrer">Join</a>
+        </div>
+    </div>
+</div>
+
+<!-- Interview Modules -->
+<h3 class="section-heading">Interview Q&A Modules</h3>
+
+<div class="custom-row" style="margin-bottom: 3rem;">
+    <div class="custom-col-4">
+        <div class="career-box" style="align-items: flex-start; text-align: left; border-top: 4px solid #6366f1;">
+            <h4 class="fw-bold mb-3"><i class="fas fa-user-tie me-2"></i> HR Round</h4>
+            <ul class="list-unstyled small text-muted w-100">
+                <li class="mb-2 border-bottom pb-2">✔️ Tell me about yourself?</li>
+                <li class="mb-2">✔️ Strengths & Weaknesses?</li>
+            </ul>
+            <a href="#" class="btn-outline-primary mt-3">View Answers</a>
+        </div>
+    </div>
+    <div class="custom-col-4">
+        <div class="career-box" style="align-items: flex-start; text-align: left; border-top: 4px solid #06b6d4;">
+            <h4 class="fw-bold mb-3"><i class="fas fa-laptop-code me-2"></i> OOPS Concepts</h4>
+            <ul class="list-unstyled small text-muted w-100">
+                <li class="mb-2 border-bottom pb-2">✔️ Inheritance & Polymorphism</li>
+                <li class="mb-2">✔️ Abstraction & Encapsulation</li>
+            </ul>
+            <a href="#" class="btn-outline-info mt-3">Explore</a>
+        </div>
+    </div>
+    <div class="custom-col-4">
+        <div class="career-box" style="align-items: flex-start; text-align: left; border-top: 4px solid #f59e0b;">
+            <h4 class="fw-bold mb-3"><i class="fab fa-python me-2"></i> Python Tech</h4>
+            <ul class="list-unstyled small text-muted w-100">
+                <li class="mb-2 border-bottom pb-2">✔️ Decorators & Generators</li>
+                <li class="mb-2">✔️ Memory Management</li>
+            </ul>
+            <a href="#" class="btn-outline-warning mt-3">Explore</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+

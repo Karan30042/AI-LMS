@@ -1,0 +1,297 @@
+{% extends "users/faculty_base.html" %}
+{% load static %}
+
+{% block title %}Submissions - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+<style>
+    /* Wahi purana CSS taaki design same rahe */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-top: 10px;
+    }
+
+    .page-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-dark, #1e293b);
+    }
+
+    .page-subtitle {
+        color: var(--text-gray, #64748b);
+        font-size: 0.9rem;
+        margin-top: 5px;
+    }
+
+    /* Table Container */
+    .table-container {
+        background: var(--white, #ffffff);
+        border-radius: 16px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        overflow: hidden;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .custom-table th {
+        background: #f8fafc;
+        padding: 15px 20px;
+        text-align: left;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-gray, #64748b);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+    }
+
+    .custom-table td {
+        padding: 16px 20px;
+        border-bottom: 1px solid #f1f5f9;
+        color: var(--text-dark, #1e293b);
+        font-size: 0.95rem;
+        vertical-align: middle;
+    }
+
+    .custom-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    .custom-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Icons & Badges */
+    .student-icon {
+        width: 35px; height: 35px; 
+        background: #f3e8ff; 
+        border-radius: 50%; 
+        display: flex; align-items: center; justify-content: center; 
+        color: #9333ea;
+        font-size: 0.9rem;
+    }
+
+    .file-link {
+        color: var(--text-dark, #1e293b);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+    }
+    .file-link:hover {
+        color: var(--brand-color, #2563eb);
+    }
+
+    /* Action Buttons */
+    .action-group {
+        display: flex;
+        gap: 8px;
+    }
+
+    .action-btn {
+        width: 32px; height: 32px;
+        border-radius: 8px;
+        display: flex; align-items: center; justify-content: center;
+        transition: 0.2s;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-view { background: #e0f2fe; color: #0284c7; }
+    .btn-view:hover { background: #0284c7; color: white; }
+
+    .btn-download { background: #f1f5f9; color: #475569; }
+    .btn-download:hover { background: #475569; color: white; }
+
+    .btn-back {
+        background: white;
+        border: 1px solid var(--border-color, #e2e8f0);
+        color: var(--text-gray, #64748b);
+        padding: 8px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: 0.2s;
+    }
+    .btn-back:hover {
+        background: #f8fafc;
+        color: var(--text-dark, #1e293b);
+    }
+
+    /* NEW CSS: Grading Form Elements */
+    .grading-form {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-control {
+        padding: 8px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        color: var(--text-dark, #1e293b);
+        outline: none;
+        transition: 0.2s;
+    }
+
+    .form-control:focus {
+        border-color: #0284c7;
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
+    }
+
+    .input-marks {
+        width: 80px;
+    }
+
+    .select-result {
+        width: 100px;
+        background-color: white;
+        cursor: pointer;
+    }
+
+    .btn-save {
+        background: #10b981; /* Green color for save */
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn-save:hover {
+        background: #059669;
+    }
+
+    /* Empty State */
+    .empty-table-state {
+        text-align: center;
+        padding: 50px 20px;
+        color: var(--text-gray, #64748b);
+    }
+    .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        color: #cbd5e1;
+    }
+</style>
+
+<!-- Header Section -->
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Student Submissions</h2>
+        <p class="page-subtitle">For Assignment: <strong>{{ assignment.title }}</strong></p>
+    </div>
+    <a href="{% url 'faculty_assignments' %}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Back to List
+    </a>
+</div>
+
+<!-- Table Section -->
+<div class="table-container">
+    <table class="custom-table">
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Submitted On</th>
+                <th>File & Actions</th>
+                <th>Grading</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sub in submissions %}
+            <tr>
+                <!-- Student Column -->
+                <td>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="student-icon">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <span style="font-weight: 600;">{{ sub.student.username }}</span>
+                    </div>
+                </td>
+
+                <!-- Date Column -->
+                <td style="color: var(--text-gray);">
+                    <i class="far fa-calendar-check" style="margin-right: 5px;"></i>
+                    {{ sub.submitted_at|date:"M d, Y" }} <small style="margin-left:5px;">{{ sub.submitted_at|date:"h:i A" }}</small>
+                </td>
+
+                <!-- File & Actions Column (Combined for better spacing) -->
+                <td>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div class="file-link">
+                            <i class="fas fa-file-alt" style="color: #64748b;"></i>
+                            <span>{{ sub.file.name|cut:"submissions/" }}</span>
+                        </div>
+                        <div class="action-group">
+                            <!-- View Button -->
+                            <a href="{{ sub.file.url }}" target="_blank" class="action-btn btn-view" title="View File">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <!-- Download Button -->
+                            <a href="{{ sub.file.url }}" download class="action-btn btn-download" title="Download">
+                                <i class="fas fa-download"></i>
+                            </a>
+                        </div>
+                    </div>
+                </td>
+
+                <!-- Grading Column (Marks, Result, Save Button) -->
+                <td>
+                    <form method="POST" action="{% url 'grade_submission' sub.id %}" class="grading-form">
+                        {% csrf_token %}
+                        
+                        <!-- Marks Input -->
+                        <input type="number" 
+                               name="marks" 
+                               value="{{ sub.marks_obtained|default_if_none:'' }}" 
+                               class="form-control input-marks" 
+                               placeholder="Marks" 
+                               required>
+                        
+                        <!-- Result Select -->
+                        <select name="result" class="form-control select-result" required>
+                            <option value="">Select</option>
+                            <option value="pass" {% if sub.result == "pass" %}selected{% endif %}>Pass</option>
+                            <option value="fail" {% if sub.result == "fail" %}selected{% endif %}>Fail</option>
+                        </select>
+                        
+                        <!-- Save Button -->
+                        <button type="submit" class="btn-save">
+                            <i class="fas fa-check" style="margin-right: 5px;"></i> Save
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <!-- Empty State -->
+            <tr>
+                <td colspan="4">
+                    <div class="empty-table-state">
+                        <i class="fas fa-folder-open empty-icon"></i>
+                        <h4 style="color: var(--text-dark); margin-bottom: 5px;">No submissions yet</h4>
+                        <p>Students haven't submitted this assignment yet.</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+

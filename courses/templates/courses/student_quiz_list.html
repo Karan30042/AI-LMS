@@ -1,0 +1,348 @@
+{% extends 'users/student_base.html' %}
+{% block content %}
+
+<style>
+    /* Main Background Container */
+    .page-wrapper {
+        background-color: #f8f9fc;
+        padding: 24px;
+        border-radius: 12px;
+        min-height: 80vh;
+    }
+
+    /* Header and Icon Overlap */
+    .page-title-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 5px;
+    }
+
+    /* Custom CSS Grid */
+    .quiz-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 24px;
+        margin-top: 24px;
+    }
+
+    /* Premium Perfect Card */
+    .quiz-card {
+        background-color: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .quiz-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 24px rgba(99, 102, 241, 0.15);
+        border-color: #818cf8;
+    }
+
+    /* Card Header Gradient */
+    .card-header-custom {
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        color: #ffffff;
+        padding: 16px 20px;
+        letter-spacing: 0.5px;
+        transition: background 0.3s ease;
+    }
+    .card-header-custom:hover {
+        background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+    }
+
+    /* Card Internal Spacing */
+    .card-body-custom {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+
+    /* Course Badge Pill */
+    .course-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background-color: #e0e7ff;
+        color: #4f46e5;
+        font-weight: 700;
+        font-size: 0.75rem;
+        padding: 6px 14px;
+        border-radius: 50px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 20px;
+        width: fit-content;
+    }
+
+    /* Info Lines (Time/Date/Result) */
+    .quiz-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+    .quiz-detail-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+    .icon-time { background-color: #fffbeb; color: #d97706; }
+    .icon-due { background-color: #fef2f2; color: #dc2626; }
+    .icon-result { background-color: #ecfdf5; color: #10b981; }
+
+    .detail-label {
+        display: block;
+        font-size: 0.75rem;
+        color: #718096;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        margin-bottom: 2px;
+    }
+    .detail-value {
+        display: block;
+        font-size: 0.95rem;
+        color: #2d3748;
+        font-weight: 600;
+    }
+
+    /* Button and Attempt Wrapper */
+    .btn-attempt-wrapper {
+        margin-top: auto;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    /* Active Attempt Button (Primary) */
+    .btn-attempt {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        background-color: #4f46e5;
+        color: #ffffff !important;
+        font-weight: 600;
+        padding: 12px 20px;
+        border-radius: 50px;
+        text-decoration: none;
+        transition: all 0.3s;
+        border: none;
+    }
+    .btn-attempt:hover {
+        background-color: #4338ca;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(79, 70, 229, 0.3);
+        color: #ffffff !important;
+    }
+
+    /* Retry Attempt Button (Warning style to match UI) */
+    .btn-retry {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        background-color: #f59e0b; /* Amber/Warning Color */
+        color: #ffffff !important;
+        font-weight: 600;
+        padding: 12px 20px;
+        border-radius: 50px;
+        text-decoration: none;
+        transition: all 0.3s;
+        border: none;
+    }
+    .btn-retry:hover {
+        background-color: #d97706;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(245, 158, 11, 0.3);
+        color: #ffffff !important;
+    }
+
+    /* Success Score Box */
+    .success-score-box {
+        background-color: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        padding: 10px;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 12px;
+        color: #065f46;
+        font-size: 0.9rem;
+    }
+    .score-highlight {
+        display: block;
+        font-weight: 800;
+        font-size: 1.1rem;
+        color: #10b981;
+        margin-top: 4px;
+    }
+
+    /* Disabled Button Style */
+    .btn-disabled {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        background-color: #e2e8f0;
+        color: #94a3b8 !important;
+        font-weight: 600;
+        padding: 12px 20px;
+        border-radius: 50px;
+        border: none;
+        cursor: not-allowed;
+    }
+
+    /* Empty State Container */
+    .empty-state-box {
+        padding: 60px 20px;
+        background-color: #ffffff;
+        border-radius: 16px;
+        border: 2px dashed #cbd5e1;
+        text-align: center;
+        max-width: 600px;
+        margin: 40px auto;
+    }
+</style>
+
+<div class="page-wrapper">
+    
+    <!-- Clean Top Header -->
+    <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 16px;">
+        <div class="page-title-header">
+            <i class="fas fa-laptop-code" style="color: #4f46e5;"></i>
+            <span>Available Quizzes</span>
+        </div>
+        <p style="color: #718096; margin: 0; font-size: 0.95rem;">
+            Test your knowledge and complete your pending assignments.
+        </p>
+    </div>
+
+    <!-- The Grid of Quizzes -->
+    <div class="quiz-grid">
+        
+        {% for item in quiz_data %}
+            {% with quiz=item.quiz attempt=item.attempt %}
+            <div class="quiz-card">
+                
+                <a href="{% url 'quiz_detail' quiz.id %}" style="display: block; text-decoration: none !important; color: inherit;">
+                    <div class="card-header-custom" title="{{ quiz.title }}">
+                        <h5 style="margin: 0; color: white; font-weight: 700; font-size: 1.1rem; text-decoration: none !important;">
+                            {{ quiz.title|truncatechars:40 }}
+                        </h5>
+                    </div>
+                </a>
+
+                <!-- Card Information Area -->
+                <div class="card-body-custom">
+                    
+                    <!-- Tag -->
+                    <div class="course-badge">
+                        <i class="fas fa-book-open"></i>
+                        {{ quiz.course.title }}
+                    </div>
+                    
+                    <!-- Time Limit -->
+                    <div class="quiz-detail-item">
+                        <div class="quiz-detail-icon icon-time">
+                            <i class="fas fa-hourglass-half"></i>
+                        </div>
+                        <div>
+                            <span class="detail-label">Time Limit</span>
+                            <span class="detail-value">{{ quiz.time_limit }} Minutes</span>
+                        </div>
+                    </div>
+
+                    <!-- Due Date / Result Logic -->
+                    <div class="quiz-detail-item">
+                        {% if attempt %}
+                            <div class="quiz-detail-icon icon-result">
+                                <i class="fas fa-poll"></i>
+                            </div>
+                            <div>
+                                <span class="detail-label">Result</span>
+                                <span class="detail-value" style="font-weight:600;">
+                                    {% if attempt.result == "pass" %}
+                                        <span style="color:green;">PASS</span>
+                                    {% else %}
+                                        <span style="color:red;">FAIL</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                        {% else %}
+                            {% comment %} <div class="quiz-detail-icon icon-due">
+                                <i class="fas fa-calendar-times"></i>
+                            </div> {% endcomment %}
+                            {% comment %} <div>
+                                <span class="detail-label">Due Date</span>
+                                <span class="detail-value">{{ quiz.due_time|date:"d M Y, h:i A" }}</span>
+                            </div> {% endcomment %}
+                        {% endif %}
+                    </div>
+
+                    <!-- ✅ NEW: Attempt Button Logic based on pass/fail -->
+                    <div class="btn-attempt-wrapper">
+                        {% if attempt %}
+                            <!-- Submitted State -->
+                            <div class="success-score-box">
+                                <span><i class="fas fa-check-circle" style="color: #10b981;"></i> Quiz Submitted</span>
+                                <span class="score-highlight">Score: {{ attempt.score }} / {{ quiz.total_marks }}</span>
+                            </div>
+
+                            {% if attempt.result == "pass" %}
+                                <!-- Passed Logic -->
+                                <button class="btn-disabled" disabled>
+                                    <i class="fas fa-check-double"></i> Quiz Passed
+                                </button>
+                            
+                            {% elif not attempt or attempt.result != "pass" %}
+                                <!-- Failed Logic (Retry Button with exact CSS Class & Icon preserved) -->
+                                <a href="{% url 'attempt_quiz' quiz.id %}" class="btn-retry">
+                                    <i class="fas fa-redo"></i> Retry Quiz
+                                </a>
+                            {% endif %}
+
+                        {% else %}
+                            <!-- Normal Attempt Logic (Start Quiz) -->
+                            <a href="{% url 'attempt_quiz' quiz.id %}" class="btn-attempt">
+                                <i class="fas fa-play-circle"></i> Start Quiz
+                            </a>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+            {% endwith %}
+            
+        {% empty %}
+        <!-- No Quizzes Message -->
+        <div style="grid-column: 1 / -1;">
+            <div class="empty-state-box">
+                <i class="fas fa-check-circle fa-4x mb-3" style="color: #10b981; opacity: 0.8;"></i>
+                <h4 style="font-weight: 700; color: #2d3748; margin-bottom: 8px;">All Caught Up!</h4>
+                <p style="color: #718096; margin: 0;">There are no quizzes available for you at the moment. Relax or revise your courses.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}
+
+

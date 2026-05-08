@@ -1,0 +1,569 @@
+{% load socialaccount %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - AI LMS</title>
+    
+    <!-- Bootstrap 5 & FontAwesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+    <style>
+        /* --- Background Pure White --- */
+        body {
+            background-color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- Form Container --- */
+        .register-container {
+            width: 100%;
+            max-width: 800px;
+            padding: 25px;
+            border: 1px solid #f0f0f0;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            background-color: #ffffff;
+        }
+
+        /* --- Header --- */
+        .brand-header h2 {
+            color: #0d6efd;
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 1.8rem;
+        }
+        .brand-header p {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        /* --- Input Fields --- */
+        .form-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            color: #444;
+        }
+        
+        .form-control, .form-select {
+            font-size: 0.95rem;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+        }
+
+        .input-group-text {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-right: none;
+            color: #0d6efd;
+            border-radius: 8px 0 0 8px;
+        }
+        
+        .gender-select {
+            border-left: none;
+            border-radius: 0 8px 8px 0 !important;
+        }
+
+        .password-container {
+            position: relative;
+        }
+        .toggle-password-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6c757d;
+            z-index: 10;
+        }
+
+        .btn-register {
+            background: linear-gradient(45deg, #0d6efd, #0043a8);
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+        }
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+        }
+
+        a { text-decoration: none; font-weight: 600; }
+        
+        /* Error Message text styling */
+        .text-danger {
+            font-size: 0.75rem;
+            margin-top: 2px;
+            display: block;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="register-container">
+        <div class="text-center brand-header">
+            <h2>AI-Powered LMS</h2>
+            <p>Create your account</p>
+        </div>
+
+        <!-- Messages Area (Success/Info) -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show p-2 mb-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close small" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- Form level errors (like Password Mismatch) -->
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- ROW 1: Names -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">First Name</label>
+                    {{ form.first_name }}
+                    <small class="text-danger">{{ form.first_name.errors }}</small>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Last Name</label>
+                    {{ form.last_name }}
+                    <small class="text-danger">{{ form.last_name.errors }}</small>
+                </div>
+            </div>
+
+            <!-- ROW 2: Email & Contact -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Email Address</label>
+                    {{ form.email }}
+                    <small class="text-danger">{{ form.email.errors }}</small>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Contact Number</label>
+                    {{ form.contact }}
+                    <small id="phone-error" class="text-danger" style="display:none;">Only numbers allowed!</small>
+                    <small class="text-danger">{{ form.contact.errors }}</small>
+                </div>
+            </div>
+
+            <!-- ROW 3: Passwords -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Password</label>
+                    <div class="password-container">
+                        {{ form.password }}
+                        <i class="fa-solid fa-eye toggle-password-icon" onclick="togglePasswordVisibility('id_password', this)"></i>
+                    </div>
+                    <small class="text-danger">{{ form.password.errors }}</small>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Confirm Password</label>
+                    <div class="password-container">
+                        {{ form.confirm_password }}
+                        <i class="fa-solid fa-eye toggle-password-icon" onclick="togglePasswordVisibility('id_confirm_password', this)"></i>
+                    </div>
+                    <small class="text-danger">{{ form.confirm_password.errors }}</small>
+                </div>
+            </div>
+
+            <!-- ROW 4: Gender -->
+            <div class="mb-4">
+                <label class="form-label">Gender</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-venus-mars"></i></span>
+                    {{ form.gender }}
+                </div>
+                <small class="text-danger">{{ form.gender.errors }}</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 btn-register">Register Account 🚀</button>
+        </form>
+
+        <div class="text-center mt-3">
+            <p class="text-muted small">
+                Already have an account? <a href="{% url 'login' %}">Login here</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll("input, select").forEach((input) => {
+                input.classList.add("form-control");
+                
+                if(input.tagName === 'SELECT') {
+                    input.classList.remove("form-control");
+                    input.classList.add("form-select");
+                    input.classList.add("gender-select");
+                }
+            });
+
+            const phoneInput = document.querySelector('input[name="contact"]'); 
+            const phoneError = document.getElementById('phone-error');
+
+            if (phoneInput) {
+                phoneInput.setAttribute('maxlength', '10');
+                phoneInput.setAttribute('placeholder', 'Enter 10 digit number');
+
+                phoneInput.addEventListener('input', function(e) {
+                    let value = this.value;
+                    let hasError = false;
+
+                    // 1. Agar alphabets ya symbols type kare
+                    if (/[^0-9]/.test(value)) {
+                        phoneError.textContent = 'Only numbers allowed!';
+                        phoneError.style.display = 'block';
+                        hasError = true;
+                        value = value.replace(/[^0-9]/g, ''); // Non-numbers ko hatana
+                    } 
+                    
+                    // 2. Agar number 0 ya 1 se start ho (New Logic)
+                    if (/^[01]/.test(value)) {
+                        phoneError.textContent = 'Number cannot start with 0 or 1!';
+                        phoneError.style.display = 'block';
+                        hasError = true;
+                        value = value.replace(/^[01]+/, ''); // Start ke 0 aur 1 ko delete kar dega
+                    }
+
+                    // 3. Agar sab theek hai toh error hide kar do
+                    if (!hasError) {
+                        phoneError.style.display = 'none';
+                    }
+
+                    // Cleaned value ko wapas input field me dalna
+                    this.value = value;
+                });
+            }
+
+            const emailInput = document.querySelector('input[name="email"]');
+            if(emailInput) {
+                emailInput.setAttribute("type", "email");
+            }
+        });
+
+        function togglePasswordVisibility(fieldId, icon) {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                if (field.type === "password") {
+                    field.type = "text";
+                    icon.classList.remove("fa-eye");
+                    icon.classList.add("fa-eye-slash");
+                } else {
+                    field.type = "password";
+                    icon.classList.remove("fa-eye-slash");
+                    icon.classList.add("fa-eye");
+                }
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+{% comment %} {% load socialaccount %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - AI LMS</title>
+    
+    <!-- Bootstrap 5 & FontAwesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+    <style>
+        /* --- Background Pure White --- */
+        body {
+            background-color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- Form Container --- */
+        .register-container {
+            width: 100%;
+            max-width: 800px;
+            padding: 25px;
+            border: 1px solid #f0f0f0;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            background-color: #ffffff;
+        }
+
+        /* --- Header --- */
+        .brand-header h2 {
+            color: #0d6efd;
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 1.8rem;
+        }
+        .brand-header p {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        /* --- Input Fields --- */
+        .form-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+            color: #444;
+        }
+        
+        .form-control, .form-select {
+            font-size: 0.95rem;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.1);
+        }
+
+        .input-group-text {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-right: none;
+            color: #0d6efd;
+            border-radius: 8px 0 0 8px;
+        }
+        
+        .gender-select {
+            border-left: none;
+            border-radius: 0 8px 8px 0 !important;
+        }
+
+        .password-container {
+            position: relative;
+        }
+        .toggle-password-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #6c757d;
+            z-index: 10;
+        }
+
+        .btn-register {
+            background: linear-gradient(45deg, #0d6efd, #0043a8);
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            font-size: 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
+        }
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+        }
+
+        a { text-decoration: none; font-weight: 600; }
+        
+        /* Error Message text styling */
+        .text-danger {
+            font-size: 0.75rem;
+            margin-top: 2px;
+            display: block;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="register-container">
+        <div class="text-center brand-header">
+            <h2>AI-Powered LMS</h2>
+            <p>Create your account</p>
+        </div>
+
+        <!-- Messages Area (Success/Info) -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show p-2 mb-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close small" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- Form level errors (like Password Mismatch) -->
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- ROW 1: Names -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">First Name</label>
+                    {{ form.first_name }}
+                    <small class="text-danger">{{ form.first_name.errors }}</small>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Last Name</label>
+                    {{ form.last_name }}
+                    <small class="text-danger">{{ form.last_name.errors }}</small>
+                </div>
+            </div>
+
+            <!-- ROW 2: Email & Contact -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Email Address</label>
+                    {{ form.email }}
+                    <small class="text-danger">{{ form.email.errors }}</small>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Contact Number</label>
+                    {{ form.contact }}
+                    <small id="phone-error" class="text-danger" style="display:none;">Only numbers allowed!</small>
+                    <small class="text-danger">{{ form.contact.errors }}</small>
+                </div>
+            </div>
+
+            <!-- ROW 3: Passwords -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Password</label>
+                    <div class="password-container">
+                        {{ form.password }}
+                        <i class="fa-solid fa-eye toggle-password-icon" onclick="togglePasswordVisibility('id_password', this)"></i>
+                    </div>
+                    <small class="text-danger">{{ form.password.errors }}</small>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Confirm Password</label>
+                    <div class="password-container">
+                        {{ form.confirm_password }}
+                        <i class="fa-solid fa-eye toggle-password-icon" onclick="togglePasswordVisibility('id_confirm_password', this)"></i>
+                    </div>
+                    <small class="text-danger">{{ form.confirm_password.errors }}</small>
+                </div>
+            </div>
+
+            <!-- ROW 4: Gender -->
+            <div class="mb-4">
+                <label class="form-label">Gender</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-venus-mars"></i></span>
+                    {{ form.gender }}
+                </div>
+                <small class="text-danger">{{ form.gender.errors }}</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 btn-register">Register Account 🚀</button>
+        </form>
+
+        <div class="text-center mt-3">
+            <p class="text-muted small">
+                Already have an account? <a href="{% url 'login' %}">Login here</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll("input, select").forEach((input) => {
+                input.classList.add("form-control");
+                
+                if(input.tagName === 'SELECT') {
+                    input.classList.remove("form-control");
+                    input.classList.add("form-select");
+                    input.classList.add("gender-select");
+                }
+            });
+
+            const phoneInput = document.querySelector('input[name="contact"]'); 
+            const phoneError = document.getElementById('phone-error');
+
+            if (phoneInput) {
+                phoneInput.setAttribute('maxlength', '10');
+                phoneInput.setAttribute('placeholder', 'Enter 10 digit number');
+
+                phoneInput.addEventListener('input', function(e) {
+                    const value = this.value;
+                    if (/[^0-9]/.test(value)) {
+                        phoneError.style.display = 'block';
+                        this.value = value.replace(/[^0-9]/g, '');
+                    } else {
+                        phoneError.style.display = 'none';
+                    }
+                });
+            }
+
+            const emailInput = document.querySelector('input[name="email"]');
+            if(emailInput) {
+                emailInput.setAttribute("type", "email");
+            }
+        });
+
+        function togglePasswordVisibility(fieldId, icon) {
+            const field = document.getElementById(fieldId);
+            if (field) {
+                if (field.type === "password") {
+                    field.type = "text";
+                    icon.classList.remove("fa-eye");
+                    icon.classList.add("fa-eye-slash");
+                } else {
+                    field.type = "password";
+                    icon.classList.remove("fa-eye-slash");
+                    icon.classList.add("fa-eye");
+                }
+            }
+        }
+    </script>
+</body>
+</html>  {% endcomment %}

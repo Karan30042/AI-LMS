@@ -1,0 +1,11 @@
+{% extends "users/admin_base.html" %}
+{% block content %}
+
+<h2>User Profile</h2>
+
+<p><strong>Name:</strong> {{ user_obj.username }}</p>
+<p><strong>Email:</strong> {{ user_obj.email }}</p>
+<p><strong>Role:</strong> {{ user_obj.profile.role }}</p>
+<p><strong>Joined:</strong> {{ user_obj.date_joined }}</p>
+
+{% endblock %}

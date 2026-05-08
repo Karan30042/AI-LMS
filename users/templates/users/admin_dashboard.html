@@ -1,0 +1,158 @@
+{% extends "users/admin_base.html" %}
+
+{% block content %}
+<div class="containermt-2">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Dashboard</h2>   
+    </div>
+    <!-- Row 1: Main Stats (Colorful Cards) -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 bg-primary text-white p-3 h-100 position-relative overflow-hidden">
+                <h6 class="opacity-75">Total Students</h6>
+                <h2 class="fw-bold">{{ total_students }}</h2>
+                <i class="fas fa-user-graduate position-absolute end-0 bottom-0 p-3 opacity-25" style="font-size: 3rem;"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 bg-success text-white p-3 h-100 position-relative overflow-hidden">
+                <h6 class="opacity-75">Total Faculty</h6>
+                <h2 class="fw-bold">{{ total_faculty }}</h2>
+                <i class="fas fa-chalkboard-teacher position-absolute end-0 bottom-0 p-3 opacity-25" style="font-size: 3rem;"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 bg-info text-white p-3 h-100 position-relative overflow-hidden">
+                <h6 class="opacity-75">Approved Courses</h6>
+                <h2 class="fw-bold">{{ total_courses }}</h2>
+                <i class="fas fa-book position-absolute end-0 bottom-0 p-3 opacity-25" style="font-size: 3rem;"></i>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 bg-dark text-white p-3 h-100 position-relative overflow-hidden">
+                <h6 class="opacity-75">Active Users (30d)</h6>
+                <h2 class="fw-bold">{{ active_users }}</h2>
+                <i class="fas fa-signal position-absolute end-0 bottom-0 p-3 opacity-25" style="font-size: 3rem;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 2: Pending Alerts (Course & Faculty Approvals) -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-start border-warning border-5 p-3 bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Pending Course Approvals</h6>
+                        <h4 class="text-warning mb-0">{{ pending_courses_count }}</h4>
+                    </div>
+                    <a href="{% url 'admin_course_list' %}" class="btn btn-sm btn-warning text-white">Review All</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm border-start border-danger border-5 p-3 bg-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-muted mb-1">Pending User Verifications</h6>
+                        <h4 class="text-danger mb-0">{{ pending_user_count }}</h4>
+                    </div>
+                    <a href="{% url 'user_requests' %}" class="btn btn-sm btn-danger">Verify Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 3: Graph and Recent Activities Table -->
+    <div class="row g-4">
+        <!-- Growth Chart -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm p-4 h-100 bg-white">
+                <h5 class="mb-4 text-primary"><i class="fas fa-chart-line me-2"></i>Platform Growth</h5>
+                <canvas id="growthChart" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+
+        <!-- Recent Registrations (Table format from your code) -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm p-3 h-100 bg-white">
+                <h5 class="mb-3 text-primary"><i class="fas fa-clock me-2"></i>Recent Registrations</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>User</th>
+                                <th>Joined</th>
+                                <th>Role</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in recent_users %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ user.username }}</div>
+                                    <small class="text-muted">{{ user.email }}</small>
+                                </td>
+                                <td><small>{{ user.date_joined|date:"M d, Y" }}</small></td>
+                                <td>
+                                    <span class="badge {% if user.profile.role == 'Admin' %}bg-dark{% elif user.profile.is_faculty %}bg-info{% else %}bg-secondary{% endif %}">
+                                        {{ user.profile.role }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">No recent registrations</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('growthChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'New Enrollments',
+                    data: [10, 25, 15, 45, 35, 60],
+                    borderColor: '#4e73df',
+                    backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#4e73df'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { display: false } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    });
+</script>
+
+<style>
+    .card { transition: transform 0.2s; }
+    .card:hover { transform: translateY(-5px); }
+    .table-responsive { max-height: 400px; overflow-y: auto; }
+</style>
+{% endblock %}
+

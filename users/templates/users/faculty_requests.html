@@ -1,0 +1,37 @@
+{% extends "users/admin_base.html" %}
+{% block content %}
+<div class="container">
+    <h3>Pending Faculty Approvals</h3>
+    <div class="card mt-4 border-0 shadow-sm">
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Faculty Name</th>
+                    <th>Email</th>
+                    <th>Joined Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profile in requests %}
+                <tr>
+                    <td>{{ profile.user.username }}</td>
+                    <td>{{ profile.user.email }}</td>
+                    <td>{{ profile.user.date_joined|date:"d M Y" }}</td>
+                    <td>
+                        <a href="{% url 'approve_faculty' profile.id %}" class="btn btn-success btn-sm">Approve</a>
+                        <button class="btn btn-danger btn-sm">Reject</button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center p-4">No pending requests found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+
+
+

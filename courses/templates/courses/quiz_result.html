@@ -1,0 +1,85 @@
+{% extends 'users/student_base.html' %}
+{% load static %}
+
+{% block title %}Quiz Result{% endblock %}
+
+{% block content %}
+<style>
+    /* Custom CSS for Quiz Result */
+    .result-card {
+        max-width: 550px;
+        margin: 50px auto;
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        text-align: center;
+    }
+    .result-title {
+        color: #2c3e50;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    .quiz-name {
+        color: #7f8c8d;
+        font-size: 1.2rem;
+        margin-bottom: 30px;
+    }
+    .score-container {
+        background-color: #f8f9fa;
+        border: 2px dashed #0d6efd; /* यहाँ अपनी थीम का Primary Color डालें */
+        border-radius: 10px;
+        padding: 25px 20px;
+        margin-bottom: 25px;
+    }
+    .score-text {
+        font-size: 1.1rem;
+        color: #34495e;
+        margin: 0;
+    }
+    .score-highlight {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #0d6efd; /* यहाँ अपनी थीम का Primary Color डालें */
+        display: block;
+        margin: 10px 0;
+    }
+    .percentage-text {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #198754; /* Green color for success/percentage */
+        margin-bottom: 30px;
+    }
+    .btn-back {
+        padding: 10px 30px;
+        font-size: 1.1rem;
+        border-radius: 50px; /* Rounded button */
+        transition: all 0.3s ease;
+    }
+    .btn-back:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    }
+</style>
+
+<div class="result-card">
+    <h2 class="result-title">Quiz Result</h2>
+    <h3 class="quiz-name">{{ quiz.title }}</h3>
+
+    <div class="score-container">
+        <p class="score-text">You scored</p>
+        <div class="score-highlight">
+            {{ score }} <span style="font-size: 1.2rem; color: #7f8c8d;">/ {{ total_marks }}</span>
+        </div>
+    </div>
+
+    <h4 class="percentage-text">
+        Percentage: {% widthratio score total_marks 100 %}%
+    </h4>
+
+    <a href="{% url 'quiz_list' %}" class="btn btn-primary btn-back">
+        <i class="fas fa-arrow-left"></i> Back to Quizzes
+    </a>
+</div>
+{% endblock %}
+

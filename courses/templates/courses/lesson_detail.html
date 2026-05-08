@@ -1,0 +1,51 @@
+<h2>{{ lesson.title }}</h2>
+
+<video id="lessonVideo" width="100%" controls>
+
+    <source src="{{ lesson.video_file.url }}" type="video/mp4">
+
+</video>
+
+<script>
+
+const video = document.getElementById("lessonVideo");
+
+// resume video
+video.currentTime = {{ progress_seconds|default:0 }};
+
+
+// save progress every 5 seconds
+setInterval(function(){
+
+    fetch("/courses/save-progress/{{ lesson.id }}/",{
+                                                                                       
+        method:"POST",
+
+        headers:{
+            "X-CSRFToken":"{{ csrf_token }}",
+            "Content-Type":"application/x-www-form-urlencoded"
+        },
+
+        body:"seconds="+Math.floor(video.currentTime)
+
+    });
+
+},5000);
+
+
+// auto next lesson
+video.addEventListener("ended",function(){
+
+{% if next_lesson %}
+
+    window.location.href="/courses/lesson/{{ next_lesson.id }}/";  
+
+{% endif %}
+
+});
+
+</script> 
+
+
+
+

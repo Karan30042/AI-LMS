@@ -1,0 +1,129 @@
+{% extends 'users/admin_base.html' %}
+{% block content %}
+
+<div class="container-fluid pt-2">
+
+    <h2 class="mb-3">Course Approvals</h2>
+
+    <div class="filter-box mb-3">
+        <a href="?status=pending" class="filter-btn">Pending</a>
+        <a href="?status=approved" class="filter-btn">Approved</a>
+        <a href="?status=rejected" class="filter-btn">Rejected</a>
+    </div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>No</th>
+                <th>Course</th>
+                <th>Instructor</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for course in page_obj %}
+            <tr>
+                <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+                <td>{{ course.title }}</td>
+                <td>{{ course.instructor }}</td>
+                <td>
+                    <span class="status {{ course.status }}">
+                        {{ course.status }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'course_detail' course.id %}" class="view-btn">View</a>
+                    <a href="{% url 'approve_course' course.id %}" class="approve-btn">Approve</a>
+                    <a href="{% url 'reject_course' course.id %}" class="reject-btn">Reject</a>
+                    <a href="{% url 'delete_course' course.id %}" class="delete-btn">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center">No courses found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="mt-2">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-sm btn-outline-primary">
+                Previous
+            </a>
+        {% endif %}
+
+        <span class="mx-2">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="btn btn-sm btn-outline-primary">
+                Next
+            </a>
+        {% endif %}
+    </div>
+
+</div>
+
+
+<style>
+
+/* container top space remove */
+.container-fluid {
+    padding-top: 5px !important;
+}
+
+/* buttons */
+.filter-btn {
+    padding: 6px 12px;
+    background: #eee;
+    text-decoration: none;
+    margin-right: 8px;
+    border-radius: 5px;
+    color: #333;
+}
+
+.approve-btn {
+    background: #28a745;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+.reject-btn {
+    background: #da612e;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+.view-btn {
+    background: #007bff;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+.delete-btn {
+    background: #dc3545;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    text-decoration: none;
+}
+
+/* status colors */
+.status.pending { color: orange; }
+.status.approved { color: green; }
+.status.rejected { color: red; }
+
+</style>
+
+{% endblock %}

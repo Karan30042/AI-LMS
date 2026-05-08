@@ -1,0 +1,164 @@
+{% extends 'users/student_base.html' %}
+{% block content %}
+
+<style>
+    /* Main Background Wrapper */
+    .page-wrapper {
+        background-color: #f8f9fc;
+        padding: 24px;
+        border-radius: 12px;
+        min-height: 80vh;
+    }
+
+    /* Top Detail Card */
+    .detail-header-card {
+        background: #ffffff;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(112, 144, 176, 0.08);
+        border: 1px solid rgba(67, 24, 255, 0.05);
+        margin-bottom: 35px;
+    }
+
+    .quiz-title {
+        font-size: 1.8rem;
+        color: #1B2559;
+        font-weight: 800;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* Meta Information Pills */
+    .meta-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .meta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #f1f5f9;
+        color: #475569;
+        padding: 8px 16px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    .meta-pill i {
+        color: #4f46e5;
+        font-size: 1rem;
+    }
+
+    /* Action Area (Bottom of Header Card) */
+    .action-area {
+        padding-top: 25px;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    /* Button Styling */
+    .btn-start-quiz {
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        color: #ffffff !important;
+        padding: 12px 28px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2);
+    }
+    .btn-start-quiz:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+        background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+    }
+
+    /* Success State Styling */
+    .success-banner {
+        background: #E6F9F0;
+        color: #05CD99;
+        padding: 15px 25px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 15px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        border: 1px solid #bbf7d0;
+    }
+    .success-banner .score-highlight {
+        color: #1B2559;
+        background: white;
+        padding: 4px 12px;
+        border-radius: 8px;
+        margin-left: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    @media (max-width: 768px) {
+        .detail-header-card { padding: 20px; }
+        .action-area { flex-direction: column; align-items: flex-start; }
+    }
+</style>
+
+<div class="page-wrapper">
+
+    <!-- TOP DETAIL CARD -->
+    <div class="detail-header-card">
+        <div class="quiz-title">
+            <i class="fas fa-laptop-code" style="color: #4f46e5;"></i>
+            {{ quiz.title }}
+        </div>
+
+        <div class="meta-container">
+            <div class="meta-pill">
+                <i class="fas fa-book-open"></i> Course: {{ quiz.course.title }}
+            </div>
+            <div class="meta-pill">
+                <i class="fas fa-star"></i> Total Marks: {{ quiz.total_marks }}
+            </div>
+            <div class="meta-pill">
+                <i class="far fa-calendar-alt"></i> Due: {{ quiz.due_time|date:"d M Y, h:i A" }}
+            </div>
+        </div>
+
+        <div class="action-area">
+            {% if attempt %}
+                <!-- Show this if Quiz is Submitted -->
+                <div class="success-banner">
+                    <div><i class="fas fa-check-circle" style="font-size: 1.3rem;"></i> Quiz Successfully Submitted</div>
+                    <div class="score-highlight">Score: {{ attempt.score }} / {{ quiz.total_marks }}</div>
+                </div>
+            {% else %}
+                <!-- Show this if Quiz is Pending -->
+                <div>
+                    <p style="color: #718096; margin-bottom: 10px; font-weight: 500;">Ready to test your knowledge?</p>
+                    <a href="{% url 'attempt_quiz' quiz.id %}" class="btn-start-quiz">
+                        <i class="fas fa-play-circle" style="font-size: 1.2rem;"></i> Start Attempt Now
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Questions list removed from here -->
+
+</div>
+
+{% endblock %}
+
+

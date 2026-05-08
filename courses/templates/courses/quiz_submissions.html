@@ -1,0 +1,241 @@
+{% extends 'users/faculty_base.html' %}
+{% load static %}
+
+{% block title %}Quiz Submissions - {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<style>
+    /* Theme Variables */
+    :root {
+        --brand-color: #5b58ff; /* AI-LMS Purple */
+        --text-dark: #1e293b;
+        --text-gray: #64748b;
+        --border-color: #e2e8f0;
+        --white: #ffffff;
+    }
+
+    /* Page Header */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-top: 10px;
+    }
+
+    .page-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0;
+    }
+
+    .page-subtitle {
+        color: var(--text-gray);
+        font-size: 0.9rem;
+        margin-top: 5px;
+        margin-bottom: 0;
+    }
+
+    /* Table Container */
+    .table-container {
+        background: var(--white);
+        border-radius: 16px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        overflow: hidden;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .custom-table th {
+        background: #f8fafc;
+        padding: 15px 20px;
+        text-align: left;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-gray);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .custom-table td {
+        padding: 16px 20px;
+        border-bottom: 1px solid #f1f5f9;
+        color: var(--text-dark);
+        font-size: 0.95rem;
+        vertical-align: middle;
+    }
+
+    .custom-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    .custom-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Student Avatar/Icon */
+    .student-icon {
+        width: 35px; height: 35px; 
+        background: #f3e8ff; /* Purple tint */
+        border-radius: 50%; 
+        display: flex; align-items: center; justify-content: center; 
+        color: #9333ea;
+        font-size: 0.9rem;
+    }
+
+    /* Score Badge Style */
+    .score-badge {
+        background: #ecfdf5; /* Light Green */
+        color: #047857;      /* Dark Green */
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: inline-block;
+    }
+
+    /* Action Buttons */
+    .action-btn {
+        width: 32px; height: 32px;
+        border-radius: 8px;
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: 0.2s;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-view {
+        background: #e0f2fe; color: #0284c7;
+    }
+    .btn-view:hover {
+        background: #0284c7; color: white;
+    }
+
+    /* Back Button */
+    .btn-back {
+        background: white;
+        border: 1px solid var(--border-color);
+        color: var(--text-gray);
+        padding: 8px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-back:hover {
+        background: #f8fafc;
+        color: var(--text-dark);
+    }
+
+    /* Empty State */
+    .empty-table-state {
+        text-align: center;
+        padding: 50px 20px;
+        color: var(--text-gray);
+    }
+    .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        color: #cbd5e1;
+    }
+</style>
+
+<!-- Header Section -->
+<div class="page-header">
+    <div>
+        <h2 class="page-title">Quiz Submissions</h2>
+        <p class="page-subtitle">For Quiz: <strong>{{ quiz.title }}</strong></p>
+    </div>
+    
+    <!-- Back to Quiz List Button -->
+    <a href="{% url 'quiz_list' %}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Back to List
+    </a>
+</div>
+
+<!-- Table Section -->
+<div class="table-container">
+    <table class="custom-table">
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Submitted On</th>
+                <th>Marks</th>
+                <th>Result</th>
+                <th>Update</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in attempts %}
+            <tr>
+                <!-- Student Name & Avatar -->
+                <td>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="student-icon">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <span style="font-weight: 600;">{{ attempt.student.username }}</span>
+                    </div>
+                </td>
+
+                <!-- Submitted Date -->
+                <td style="color: var(--text-gray);">
+                    <i class="far fa-calendar-check" style="margin-right: 5px;"></i>
+                    {{ attempt.submitted_at|date:"M d, Y" }} 
+                    <small style="margin-left:5px;">{{ attempt.submitted_at|date:"h:i A" }}</small>
+                </td>
+
+                <!-- Form Start: Marks Field -->
+                <td>
+                    <form method="POST" action="{% url 'grade_quiz_attempt' attempt.id %}">
+                        {% csrf_token %}
+                        <input type="number"
+                               name="marks"
+                               value="{{ attempt.score }}"
+                               class="form-control"
+                               style="width:80px">
+                </td>
+
+                <!-- Result Field -->
+                <td>
+                        <select name="result" class="form-control">
+                            <option value="pass" {% if attempt.result == "pass" %}selected{% endif %}>Pass</option>
+                            <option value="fail" {% if attempt.result == "fail" %}selected{% endif %}>Fail</option>
+                        </select>
+                </td>
+
+                <!-- Update Button & Form End -->
+                <td>
+                        <button class="btn btn-success">Save</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <!-- Empty State -->
+            <tr>
+                <td colspan="5">
+                    <div class="empty-table-state">
+                        <i class="fas fa-file-signature empty-icon"></i>
+                        <h4 style="color: var(--text-dark); margin-bottom: 5px;">No submissions yet</h4>
+                        <p>No students have attempted this quiz yet.</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+

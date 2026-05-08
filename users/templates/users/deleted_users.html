@@ -1,0 +1,95 @@
+{% extends "users/admin_base.html" %}
+{% block content %}
+
+<div class="container">
+    
+    <!-- Heading aur Clear Data button ek line mein lane ke liye wrapper -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Deleted Users History</h2>
+        
+        <a href="{% url 'clear_deleted_users' %}"
+           class="btn btn-danger"
+           onclick="return confirm('Are you sure? This will permanently delete all users.')">
+            <i class="fas fa-trash"></i> Clear Data
+        </a>
+    </div>
+
+    <table class="table table-hover bg-white shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>No</th>
+                <th>User</th>
+                <th>Email</th>
+                <th>Deleted At</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ u.user.username }}</td>
+                <td>{{ u.user.email }}</td>
+                <td>{{ u.deleted_at }}</td>
+                <td>
+                    <a href="{% url 'restore_user' u.id %}" class="btn btn-success btn-sm">
+                        Restore
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center text-muted">
+                    No deleted users found
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}
+
+{% comment %} {% extends "users/admin_base.html" %}
+{% block content %}
+
+<div class="container">
+    <h2 class="mb-4">Deleted Users History</h2>
+
+    <table class="table table-hover bg-white shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>No</th>
+                <th>User</th>
+                <th>Email</th>
+                <th>Deleted At</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ u.user.username }}</td>
+                <td>{{ u.user.email }}</td>
+                <td>{{ u.deleted_at }}</td>
+                <td>
+                    <a href="{% url 'restore_user' u.id %}" class="btn btn-success btn-sm">
+                        Restore
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center text-muted">
+                    No deleted users found
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %} {% endcomment %}

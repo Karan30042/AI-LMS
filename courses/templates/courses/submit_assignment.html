@@ -1,0 +1,269 @@
+{% extends 'users/student_base.html' %}
+
+{% block content %}
+<style>
+    /* 1. Reset & Layout */
+    html, body {
+        height: 100vh;
+        overflow: hidden !important;
+        background-color: #f4f7fe;
+    }
+
+    .submit-page-wrapper {
+        height: calc(100vh - 80px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    /* 2. Card Design */
+    .submission-card {
+        background: white;
+        width: 100%;
+        max-width: 600px;
+        border-radius: 30px;
+        padding: 40px 50px;
+        box-shadow: 0 20px 50px rgba(112, 144, 176, 0.15);
+        text-align: center;
+        border: 1px solid rgba(67, 24, 255, 0.05);
+        animation: slideUp 0.4s ease-out;
+    }
+
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* 3. Typography & Badges */
+    .sub-badge {
+        background: #eef2ff;
+        color: #4318FF;
+        padding: 6px 15px;
+        border-radius: 8px;
+        font-weight: 800;
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+
+    .assignment-title-main { font-size: 26px; font-weight: 900; color: #1B2559; margin: 15px 0 5px 0; }
+    .course-subtitle { color: #A3AED0; font-weight: 600; font-size: 14px; margin-bottom: 25px; }
+
+    /* 4. SUCCESS SUBMISSION BOX (Naya Design) */
+    .submission-info-box {
+        background: #F4F7FE;
+        border: 1px solid #E0E5F2;
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 25px;
+        text-align: left;
+    }
+
+    .status-header {
+        color: #05CD99;
+        font-weight: 800;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+
+    .info-label { color: #A3AED0; font-weight: 600; }
+    .info-value { color: #2B3674; font-weight: 700; }
+
+    .file-preview-pill {
+        background: white;
+        padding: 10px 15px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 10px;
+        border: 1px solid #E0E5F2;
+    }
+
+    .file-name {
+        color: #4318FF;
+        font-weight: 700;
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 250px;
+    }
+
+    .btn-view-file {
+        background: #4318FF;
+        color: white;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+    .btn-view-file:hover { background: #3113ba; }
+
+    /* 5. Upload Zone */
+    .upload-zone {
+        border: 2px dashed #cbd5e1;
+        background: #f8fafc;
+        border-radius: 20px;
+        padding: 30px 20px;
+        margin-bottom: 25px;
+        transition: 0.3s;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .upload-zone:hover { border-color: #4318FF; background: #f0f3ff; }
+    .upload-zone i { font-size: 30px; color: #4318FF; margin-bottom: 10px; }
+    .upload-zone input[type="file"] { position: absolute; width: 100%; height: 100%; top: 0; left: 0; opacity: 0; cursor: pointer; }
+
+    /* 6. Action Buttons */
+    .btn-group-custom { display: flex; gap: 12px; justify-content: center; }
+    .btn-submit-final {
+        background: #4318FF;
+        color: white;
+        border: none;
+        padding: 14px 30px;
+        border-radius: 16px;
+        font-weight: 800;
+        font-size: 15px;
+        cursor: pointer;
+        flex: 1;
+        box-shadow: 0 10px 20px rgba(67, 24, 255, 0.2);
+    }
+    .btn-cancel {
+        background: #F4F7FE;
+        color: #707EAE;
+        padding: 14px 25px;
+        border-radius: 16px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .unsubmit-link {
+        color: #EE5D50;
+        font-weight: 700;
+        font-size: 13px;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: 15px;
+    }
+</style>
+
+<div class="submit-page-wrapper">
+    <div class="submission-card">
+        <span class="sub-badge">Submission Portal</span>
+        <h1 class="assignment-title-main">{{ assignment.title }}</h1>
+        <p class="course-subtitle">
+            <i class="fas fa-book-open mr-1"></i> {{ assignment.course.title }} 
+            <span style="margin: 0 8px;">•</span>
+        </p>
+
+        <!-- 1. SUCCESS SUBMISSION DETAILS -->
+        {% if submission %}
+            <div class="submission-info-box">  
+                <div class="status-header">
+                    <i class="fas fa-check-circle"></i> Assignment Submitted
+                </div>
+                
+                <div class="info-row">
+                    <span class="info-label">Submitted Date:</span>
+                    <span class="info-value">Submitted on: {{ submission.submitted_at|date:"M d, Y" }}</span>
+                </div>
+
+                <!-- NEW CODE ADDED HERE: Marks & Result -->
+                {% if submission.marks_obtained %}
+                    <div class="info-row">
+                        <span class="info-label">Marks:</span>
+                        <span class="info-value">{{ submission.marks_obtained }} / {{ assignment.total_marks|default:"100" }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Result:</span>
+                        <span class="info-value" style="text-transform: capitalize;">
+                            {% if submission.result|lower == 'pass' %}
+                                <span style="color: #05CD99;"><i class="fas fa-check"></i> {{ submission.result }}</span>
+                            {% else %}
+                                <span style="color: #EE5D50;"><i class="fas fa-times"></i> {{ submission.result }}</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                {% endif %}
+
+                <div class="file-preview-pill">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-file-code" style="color: #4318FF;"></i>
+                        <span class="file-name">{{ submission.file.name|cut:"submissions/" }}</span>
+                    </div>
+                    <a href="{{ submission.file.url }}" target="_blank" class="btn-view-file">
+                        <i class="fas fa-eye"></i> View
+                    </a>
+                </div>
+            </div>
+
+            {% if not deadline_passed %}
+                <div style="margin-bottom: 20px;">
+                    <a href="{% url 'unsubmit_assignment' assignment.id %}" class="unsubmit-link">
+                        <i class="fas fa-undo mr-1"></i> Unsubmit Assignment
+                    </a>
+                </div>
+            {% else %}
+                <p style="color: #EE5D50; font-size: 12px; font-weight: 700; margin-bottom: 20px;">
+                    <i class="fas fa-lock mr-1"></i> Deadline passed. Cannot unsubmit.
+                </p>
+            {% endif %}
+        {% endif %}
+
+        <!-- 2. UPLOAD FORM -->
+        {% if not deadline_passed %}
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="upload-zone">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span style="display:block; font-weight:700; color:#2B3674;">Click to Upload</span>
+                    <span style="font-size:12px; color:#A3AED0;">PDF, ZIP, PY or DOCX</span>
+                    <input type="file" name="file" id="fileInput" required onchange="updateFileName()">
+                </div>
+                <p id="fileNameDisplay" style="margin-top:-15px; margin-bottom:15px; font-weight:700; color:#4318FF; font-size:13px;"></p>
+
+                <div class="btn-group-custom">
+                    <a href="{% url 'student_assignments' %}" class="btn-cancel">Cancel</a>
+                    <button type="submit" class="btn-submit-final">
+                        {% if submission %}Update Files{% else %}Submit Assignment{% endif %}
+                    </button>
+                </div>
+            </form>
+        {% else %}
+            {% if not submission %}
+                <div style="background:#FFF5F5; color:#EE5D50; padding:20px; border-radius:20px; font-weight:700;">
+                    <i class="fas fa-exclamation-triangle mr-2"></i> Submission is now closed.
+                </div>
+            {% endif %}
+            <div class="btn-group-custom" style="margin-top: 20px;">
+                <a href="{% url 'student_assignments' %}" class="btn-cancel" style="flex:1;">Back to Dashboard</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function updateFileName() {
+        const input = document.getElementById('fileInput');
+        const display = document.getElementById('fileNameDisplay');
+        if (input.files.length > 0) {
+            display.innerHTML = `<i class="fas fa-file-alt mr-1"></i> Selected: ${input.files[0].name}`;
+        }
+    }
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}
+
